@@ -1,4 +1,4 @@
-﻿{
+{
   "study": "hull_tactical_market_prediction",
   "config": "full.yaml",
   "command": "python -m hull_tactical_market_prediction.cli --config configs/full.yaml",

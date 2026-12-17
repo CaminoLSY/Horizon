@@ -2,7 +2,7 @@
 
 Code for "Scenario-aware model selection for fraud detection via cost-sensitive contextual bandits" (IEEE CCAI 2026).
 
-Fraud streams change over time, so I compare online selection of three classifiers (logistic regression, LightGBM, MLP) over a rolling 60-window evaluation on IEEE-CIS data. Context flags are high risk / high volume / cost sensitive. Reward is negative per-transaction cost including error costs, measured runtimes, interpretability, and scenario multipliers. Selectors: Linear Thompson Sampling and Simple Thompson Sampling, against Random, Round Robin, fixed-model baselines and an oracle.
+Fraud streams change over time, so I compare online selection of three classifiers (logistic regression, LightGBM, MLP) over rolling windows on IEEE-CIS data (50 complete windows from a configured cap of 60). Context flags are high risk / high volume / cost sensitive. Reward is negative per-transaction cost including error costs, measured runtimes, interpretability, and scenario multipliers. Selectors: Linear Thompson Sampling and Simple Thompson Sampling, against Random, Round Robin, fixed-model baselines and an oracle.
 
 | method | avg reward | LR / LGB / MLP picks |
 |---|---:|---|

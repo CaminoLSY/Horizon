@@ -1,12 +1,12 @@
-﻿{
+{
   "study": "cost_sensitive_bandit_fraud",
   "config": "full.yaml",
   "command": "python -m cost_sensitive_bandit_fraud.cli --config configs/full.yaml --output results",
   "seed": 42,
   "data_mode": "csv",
   "dataset": "IEEE-CIS Fraud Detection (Kaggle), train_transaction.csv",
-  "n_windows": 60,
-  "protocol": "30-day training (7-day validation) + 3-day test rolling windows",
+  "n_windows": 50,
+  "protocol": "30-day training (7-day validation) + 3-day test rolling windows; configured cap 60, 50 complete windows in the released run",
   "packages": {
     "numpy": ">=1.24",
     "pandas": ">=2.0",
@@ -15,7 +15,7 @@
     "matplotlib": ">=3.7",
     "pyyaml": ">=6.0"
   },
-  "note": "Tables and figures preserved from the full 60-window run reported in the CCAI 2026 paper. Re-running full.yaml regenerates them locally and rewrites this manifest with the current environment and commit.",
+  "note": "Tables and figures preserved from the full IEEE-CIS run reported in the CCAI 2026 paper; re-running full.yaml regenerates them locally.",
   "git_commit": "78d2f51",
   "date_recorded": "2026-12-17"
 }
