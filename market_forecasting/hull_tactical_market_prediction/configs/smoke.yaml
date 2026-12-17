@@ -1,0 +1,21 @@
+data_mode: synthetic
+synthetic:
+  seed: 5
+  days: 160
+min_date_id: 0
+output_dir: results_smoke
+save_figures: true
+cv:
+  n_splits: 3
+  embargo: 3
+  min_train: 40
+model:
+  n_estimators: 25
+  learning_rate: 0.1
+  num_leaves: 15
+  max_depth: 4
+  min_child_samples: 5
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_lambda: 0.0
+  reg_alpha: 0.0

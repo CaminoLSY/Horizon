@@ -1,0 +1,26 @@
+{
+  "study": "hull_tactical_market_prediction",
+  "config": "full.yaml",
+  "command": "python -m hull_tactical_market_prediction.cli --config configs/full.yaml",
+  "date_utc": "2026-12-17T06:01:56Z",
+  "git_commit": "1c2f446",
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.5.1",
+    "pandas": "3.0.5"
+  },
+  "seed": 42,
+  "data_mode": "csv",
+  "summary": {
+    "study": "hull_tactical_market_prediction",
+    "config": "full.yaml",
+    "data_mode": "csv",
+    "n_rows": 7048,
+    "n_features": 371,
+    "n_folds": 4,
+    "cv_spearman_mean": 0.022027103346694263,
+    "cv_spearman_std": 0.020703830867326554,
+    "embargo": 10
+  }
+}
