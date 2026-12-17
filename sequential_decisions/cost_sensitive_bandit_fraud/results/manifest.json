@@ -1,4 +1,4 @@
-{
+﻿{
   "study": "cost_sensitive_bandit_fraud",
   "config": "full.yaml",
   "command": "python -m cost_sensitive_bandit_fraud.cli --config configs/full.yaml --output results",
@@ -16,6 +16,6 @@
     "pyyaml": ">=6.0"
   },
   "note": "Tables and figures preserved from the full 60-window run reported in the CCAI 2026 paper. Re-running full.yaml regenerates them locally and rewrites this manifest with the current environment and commit.",
-  "git_commit": "initial-release",
+  "git_commit": "8ee9e2d",
   "date_recorded": "2026-12-17"
 }
