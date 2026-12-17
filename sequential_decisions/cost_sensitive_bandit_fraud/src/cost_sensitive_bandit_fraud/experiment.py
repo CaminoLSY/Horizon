@@ -408,10 +408,10 @@ class ExperimentVisualizer:
                     range(len(oracle_r)), regret_curves["Linear TS"], regret_curves["Random"],
                     color=TEAL, alpha=0.10, zorder=1,
                 )
-                mid_x = int(len(oracle_r) * 0.72)
+                mid_x = int(len(oracle_r) * 0.85)
                 if len(oracle_r) > 5 and regret_curves["Random"][mid_x] > regret_curves["Linear TS"][mid_x]:
                     axes[1].text(
-                        mid_x, 0.5 * (regret_curves["Linear TS"][mid_x] + regret_curves["Random"][mid_x]),
+                        mid_x, 0.5 * (regret_curves["Random"][mid_x] + max(regret_curves["Linear TS"][mid_x], regret_curves.get("Simple TS", regret_curves["Linear TS"])[mid_x])),
                         "regret saved", fontsize=8.0, color=TEAL, ha="center", va="center",
                     )
 

@@ -11,3 +11,6 @@ Empirical quantitative finance, purged time-series validation, and sequential de
 *Figure: Cumulative reward and regret relative to the per-window Oracle across 50 rolling IEEE-CIS windows.*
 
 MIT License.
+## 中文
+
+定量金融、Purged 时序验证与序贯决策实验：IEEE-CIS 50 个滚动窗口上线性 Thompson Sampling 平均奖励 -0.820（Random -0.980）；Hull Tactical 竞赛方案采用 4 折 Purged+embargo 时序验证，OOF Spearman 0.022 +/- 0.021。

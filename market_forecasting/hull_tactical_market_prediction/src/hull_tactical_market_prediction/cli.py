@@ -88,9 +88,11 @@ def _save_figures(folds: pd.DataFrame, importance: pd.DataFrame, summary: dict, 
         va = "bottom" if val >= 0 else "top"
         y_txt = val + offset if val >= 0 else val - offset
         ax.text(xi, y_txt, f"{val:.4f}", ha="center", va=va, fontsize=8.8, color=INK, fontweight="bold")
+    label_x = 2.0 if n_folds >= 3 else max(0.0, n_folds - 0.45)
     ax.text(
-        max(0.0, n_folds - 0.45), mean_score + 0.03 * (ymax - ymin),
-        f"mean = {mean_score:.3f}", ha="right", fontsize=8.8, color=TERRA, fontweight="bold",
+        label_x, mean_score + 0.04 * (ymax - ymin),
+        f"mean = {mean_score:.3f}", ha="center" if n_folds >= 3 else "right",
+        fontsize=8.8, color=TERRA, fontweight="bold",
     )
     ax.set_xticks(fold_x)
     ax.set_xticklabels([f"Fold {int(f)}" for f in folds["fold"]], fontsize=9.5)
