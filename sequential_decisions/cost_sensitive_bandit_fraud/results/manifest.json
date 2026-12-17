@@ -16,6 +16,6 @@
     "pyyaml": ">=6.0"
   },
   "note": "Tables and figures preserved from the full 60-window run reported in the CCAI 2026 paper. Re-running full.yaml regenerates them locally and rewrites this manifest with the current environment and commit.",
-  "git_commit": "8ee9e2d",
+  "git_commit": "78d2f51",
   "date_recorded": "2026-12-17"
 }

@@ -3,7 +3,7 @@
   "config": "full.yaml",
   "command": "python -m hull_tactical_market_prediction.cli --config configs/full.yaml",
   "date_utc": "2026-12-17T06:01:56Z",
-  "git_commit": "40aefb8",
+  "git_commit": "da979e0",
   "python": "3.14.6",
   "platform": "Windows-11-10.0.26300-SP0",
   "packages": {
