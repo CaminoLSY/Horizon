@@ -18,6 +18,7 @@ Fraud streams change over time, so I compare online selection of three classifie
 Linear TS cuts average cost by about 16% relative to Random and Round Robin. In this single-seed run Always-LR has a lower average cost than Linear TS.
 
 ![cumulative reward](results/cumulative_reward.png)
+*Figure: Cumulative reward and regret relative to the per-window Oracle across 50 rolling IEEE-CIS windows.*
 
 ## Run
 
@@ -29,3 +30,7 @@ python -m cost_sensitive_bandit_fraud.cli --config configs/smoke.yaml --output r
 Smoke uses synthetic transactions. For full data put Kaggle IEEE-CIS `train_transaction.csv` at `data/train_transaction.csv` and run `--config configs/full.yaml --output results`. More tables in `results/`.
 
 Paper: S. Lu and S. Wu, IEEE CCAI 2026 ([IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/11641965)). Code MIT.
+
+## 中文摘要
+
+IEEE CCAI 2026 论文复现：在 IEEE-CIS 数据的 60 窗口配置（实际 50 个完整滚动窗口）中，用线性 Thompson Sampling 在逻辑回归、LightGBM 与 MLP 间按业务场景选择模型；平均奖励 -0.820，优于 Random 的 -0.980，但该单 seed 运行中 Always-LR 的 -0.757 更低。

@@ -32,6 +32,99 @@ def _git_commit() -> str:
         return "unknown"
 
 
+NAVY = "#1B365D"
+TEAL = "#2A7B6F"
+TERRA = "#C85A32"
+INK = "#0F172A"
+MUTED = "#64748B"
+SPINE = "#475569"
+GRID = "#E2E8F0"
+
+
+def _apply_style() -> None:
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+        "axes.edgecolor": SPINE,
+        "axes.linewidth": 0.85,
+        "xtick.color": SPINE,
+        "ytick.color": SPINE,
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.size": 3.5,
+        "ytick.major.size": 3.5,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+        "text.color": INK,
+        "axes.labelcolor": INK,
+        "figure.facecolor": "#FFFFFF",
+        "axes.facecolor": "#FFFFFF",
+    })
+
+
+def _style_axis(ax: plt.Axes, grid_axis: str = "y") -> None:
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, axis=grid_axis, color=GRID, linewidth=0.7, zorder=0)
+    ax.set_axisbelow(True)
+
+
+def _save_figures(folds: pd.DataFrame, importance: pd.DataFrame, summary: dict, out_dir: Path) -> None:
+    _apply_style()
+    mean_score = float(summary["cv_spearman_mean"])
+    n_folds = len(folds)
+
+    fig, ax = plt.subplots(figsize=(7.4, 3.9), facecolor="#FFFFFF")
+    _style_axis(ax, grid_axis="y")
+    fold_x = np.arange(n_folds)
+    vals = folds["spearman"].to_numpy(dtype=float)
+    bar_colors = [NAVY if v >= mean_score else "#4F6D9A" for v in vals]
+    ax.bar(fold_x, vals, width=0.52, color=bar_colors, alpha=0.92, zorder=3)
+    ax.axhline(mean_score, color=TERRA, linestyle="--", linewidth=1.25, zorder=4)
+    ymax = max(float(vals.max()) if len(vals) else 0.05, mean_score, 0.01)
+    ymin = min(0.0, float(vals.min()) * 1.15 if len(vals) else 0.0)
+    for xi, val in zip(fold_x, vals):
+        offset = 0.025 * (ymax - ymin)
+        va = "bottom" if val >= 0 else "top"
+        y_txt = val + offset if val >= 0 else val - offset
+        ax.text(xi, y_txt, f"{val:.4f}", ha="center", va=va, fontsize=8.8, color=INK, fontweight="bold")
+    ax.text(
+        max(0.0, n_folds - 0.45), mean_score + 0.03 * (ymax - ymin),
+        f"mean = {mean_score:.3f}", ha="right", fontsize=8.8, color=TERRA, fontweight="bold",
+    )
+    ax.set_xticks(fold_x)
+    ax.set_xticklabels([f"Fold {int(f)}" for f in folds["fold"]], fontsize=9.5)
+    ax.set_ylim(ymin, ymax * 1.18 if ymax > 0 else 0.1)
+    ax.set_ylabel("Out-of-fold Spearman correlation", fontsize=9.5, labelpad=6)
+    ax.set_title("Purged expanding-window CV: out-of-fold Spearman", loc="left", fontsize=11, fontweight="bold", pad=20)
+    ax.text(
+        0.0, 1.02,
+        f"{n_folds} folds · {int(summary['embargo'])}-row embargo · {int(summary['n_rows']):,} rows · {int(summary['n_features'])} features ({summary['data_mode']})",
+        transform=ax.transAxes, ha="left", fontsize=8.8, color=MUTED,
+    )
+    fig.tight_layout()
+    fig.savefig(out_dir / "cv_spearman.png", dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+    plt.close(fig)
+
+    top = importance.head(15).iloc[::-1].reset_index(drop=True)
+    fig, ax = plt.subplots(figsize=(7.8, 4.6), facecolor="#FFFFFF")
+    _style_axis(ax, grid_axis="x")
+    y_pos = np.arange(len(top))
+    max_gain = max(float(top["gain"].max()) if not top.empty else 0.1, 1e-6)
+    feat_colors = [NAVY if i == len(top) - 1 else TEAL for i in range(len(top))]
+    ax.barh(y_pos, top["gain"], height=0.62, color=feat_colors, alpha=0.90, zorder=3)
+    for yi, g in zip(y_pos, top["gain"]):
+        ax.text(float(g) + max_gain * 0.015, yi, f"{g:.3f}", va="center", ha="left", fontsize=8.2, color=INK)
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(top["feature"], fontsize=8.8)
+    ax.set_xlim(0.0, max_gain * 1.16)
+    ax.set_xlabel("Normalized LightGBM split gain", fontsize=9.5, labelpad=6)
+    ax.set_title("Top 15 features by split gain (final fit)", loc="left", fontsize=11, fontweight="bold", pad=10)
+    fig.tight_layout()
+    fig.savefig(out_dir / "feature_importance.png", dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+    plt.close(fig)
+
+
 def run(config: dict, output_dir: str | None = None, data_path: str | None = None,
         config_path: str | None = None, verbose: bool = True) -> dict:
     out_dir = Path(output_dir or config["output_dir"])
@@ -85,26 +178,7 @@ def run(config: dict, output_dir: str | None = None, data_path: str | None = Non
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     if config.get("save_figures", True):
-        fig, ax = plt.subplots(figsize=(7, 4))
-        ax.bar(folds["fold"].astype(str), folds["spearman"], color="#4c72b0")
-        ax.axhline(mean_score, color="#333333", linestyle="--", linewidth=1, label=f"mean={mean_score:.3f}")
-        ax.set_xlabel("Purged CV fold")
-        ax.set_ylabel("Spearman correlation")
-        ax.set_title("Purged time-series CV: out-of-fold Spearman")
-        ax.legend()
-        ax.grid(axis="y", alpha=0.3)
-        fig.tight_layout()
-        fig.savefig(out_dir / "cv_spearman.png", dpi=150, bbox_inches="tight")
-        plt.close(fig)
-
-        top = importance.head(15).iloc[::-1]
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.barh(top["feature"], top["gain"], color="#55a868")
-        ax.set_xlabel("LightGBM gain")
-        ax.set_title("Top feature importances (final fit)")
-        fig.tight_layout()
-        fig.savefig(out_dir / "feature_importance.png", dpi=150, bbox_inches="tight")
-        plt.close(fig)
+        _save_figures(folds, importance, summary, out_dir)
 
     manifest = {
         "study": "hull_tactical_market_prediction",

@@ -301,6 +301,45 @@ class RollingWindowExperiment:
         return {"summary": summary, "windows": self.window_results}
 
 
+NAVY = "#1B365D"
+TEAL = "#2A7B6F"
+TERRA = "#C85A32"
+AMBER = "#D49A2A"
+SLATE = "#7A869A"
+INK = "#0F172A"
+MUTED = "#64748B"
+SPINE = "#475569"
+GRID = "#E2E8F0"
+
+
+def _apply_plot_style() -> None:
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+        "axes.edgecolor": SPINE,
+        "axes.linewidth": 0.85,
+        "xtick.color": SPINE,
+        "ytick.color": SPINE,
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.size": 3.5,
+        "ytick.major.size": 3.5,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+        "text.color": INK,
+        "axes.labelcolor": INK,
+        "figure.facecolor": "#FFFFFF",
+        "axes.facecolor": "#FFFFFF",
+    })
+
+
+def _style_axis(ax: plt.Axes, grid_axis: str = "y") -> None:
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, axis=grid_axis, color=GRID, linewidth=0.7, zorder=0)
+    ax.set_axisbelow(True)
+
+
 class ExperimentVisualizer:
     """Plots summarizing cumulative reward, selection distribution, and model scores."""
 
@@ -309,105 +348,193 @@ class ExperimentVisualizer:
         self.results = experiment._compute_summary()["summary"]
 
     def plot_cumulative_reward(self, save_path: str | None = None) -> None:
-        fig, axes = plt.subplots(1, 2, figsize=(15, 5))
-        methods = ["Oracle", "Linear TS", "Simple TS", "Random", "Always-LGB"]
-        colors = ["#9b59b6", "#2ecc71", "#3498db", "#95a5a6", "#e74c3c"]
-        styles = ["--", "-", "-", "--", ":"]
-        for method, color, style in zip(methods, colors, styles):
+        _apply_plot_style()
+        fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.1), facecolor="#FFFFFF")
+        for ax in axes:
+            _style_axis(ax, grid_axis="y")
+
+        methods = [
+            ("Oracle", "#475569", "--", 1.7),
+            ("Linear TS", NAVY, "-", 2.3),
+            ("Simple TS", TEAL, "-", 1.9),
+            ("Random", SLATE, "--", 1.6),
+            ("Always-LGB", TERRA, ":", 1.8),
+        ]
+        n_windows = 0
+        cum_endpoints: list[tuple[str, float, str]] = []
+        for method, color, style, lw in methods:
             if method in self.results:
                 cum = self.results[method]["cumulative_reward"]
-                axes[0].plot(range(len(cum)), cum, label=method, color=color, linestyle=style, linewidth=2)
-        axes[0].set_xlabel("Window")
-        axes[0].set_ylabel("Cumulative Reward")
-        axes[0].set_title("Cumulative Reward")
-        axes[0].legend()
-        axes[0].grid(alpha=0.3)
+                n_windows = max(n_windows, len(cum))
+                axes[0].plot(range(len(cum)), cum, label=method, color=color, linestyle=style, linewidth=lw, zorder=3)
+                cum_endpoints.append((method, float(cum[-1]), color))
+
+        if n_windows > 0 and cum_endpoints:
+            min_gap = max(abs(min(v for _, v, _ in cum_endpoints)) * 0.06, 1.5)
+            cum_endpoints.sort(key=lambda item: item[1], reverse=True)
+            placed_y: list[float] = []
+            for name, val, col in cum_endpoints:
+                y_pos = val
+                if placed_y and (placed_y[-1] - y_pos) < min_gap:
+                    y_pos = placed_y[-1] - min_gap
+                placed_y.append(y_pos)
+                axes[0].text(
+                    n_windows - 1 + 0.6, y_pos, f"{name} ({val:.1f})",
+                    va="center", ha="left", fontsize=8.4, color=col,
+                    fontweight="bold" if name == "Linear TS" else "normal",
+                )
+            axes[0].set_xlim(-0.8, n_windows - 1 + max(9.5, n_windows * 0.24))
+
+        axes[0].set_xlabel("Rolling evaluation window", fontsize=9.5, labelpad=6)
+        axes[0].set_ylabel("Cumulative reward (higher is better)", fontsize=9.5, labelpad=6)
+        axes[0].set_title("Cumulative reward across windows", loc="left", fontsize=10.5, fontweight="bold", pad=8)
+
+        regret_endpoints: list[tuple[str, float, str]] = []
         if "Oracle" in self.results:
-            oracle_r = self.results["Oracle"]["reward_history"]
-            for method, color in [("Linear TS", "#2ecc71"), ("Simple TS", "#3498db"), ("Random", "#95a5a6")]:
+            oracle_r = np.array(self.results["Oracle"]["reward_history"], dtype=float)
+            regret_curves: dict[str, np.ndarray] = {}
+            for method, color, ls, lw in [
+                ("Linear TS", NAVY, "-", 2.3),
+                ("Simple TS", TEAL, "-", 1.9),
+                ("Random", SLATE, "--", 1.7),
+            ]:
                 if method in self.results:
-                    regret = np.cumsum(np.array(oracle_r) - np.array(self.results[method]["reward_history"]))
-                    axes[1].plot(range(len(regret)), regret, label=method, color=color, linewidth=2)
-        axes[1].set_xlabel("Window")
-        axes[1].set_ylabel("Cumulative Regret")
-        axes[1].set_title("Regret vs Oracle")
-        axes[1].legend()
-        axes[1].grid(alpha=0.3)
-        plt.tight_layout()
+                    regret = np.cumsum(oracle_r - np.array(self.results[method]["reward_history"], dtype=float))
+                    regret_curves[method] = regret
+                    axes[1].plot(range(len(regret)), regret, label=method, color=color, linestyle=ls, linewidth=lw, zorder=3)
+                    regret_endpoints.append((method, float(regret[-1]), color))
+            if "Linear TS" in regret_curves and "Random" in regret_curves:
+                axes[1].fill_between(
+                    range(len(oracle_r)), regret_curves["Linear TS"], regret_curves["Random"],
+                    color=TEAL, alpha=0.10, zorder=1,
+                )
+                mid_x = int(len(oracle_r) * 0.72)
+                if len(oracle_r) > 5 and regret_curves["Random"][mid_x] > regret_curves["Linear TS"][mid_x]:
+                    axes[1].text(
+                        mid_x, 0.5 * (regret_curves["Linear TS"][mid_x] + regret_curves["Random"][mid_x]),
+                        "regret saved", fontsize=8.0, color=TEAL, ha="center", va="center",
+                    )
+
+        if n_windows > 0 and regret_endpoints:
+            max_reg = max(abs(v) for _, v, _ in regret_endpoints)
+            min_gap = max(max_reg * 0.08, 0.5)
+            regret_endpoints.sort(key=lambda item: item[1], reverse=True)
+            placed_y = []
+            for name, val, col in regret_endpoints:
+                y_pos = val
+                if placed_y and (placed_y[-1] - y_pos) < min_gap:
+                    y_pos = placed_y[-1] - min_gap
+                placed_y.append(y_pos)
+                axes[1].text(
+                    n_windows - 1 + 0.6, y_pos, f"{name} ({val:.1f})",
+                    va="center", ha="left", fontsize=8.4, color=col,
+                    fontweight="bold" if name == "Linear TS" else "normal",
+                )
+            axes[1].set_xlim(-0.8, n_windows - 1 + max(8.5, n_windows * 0.22))
+
+        axes[1].set_xlabel("Rolling evaluation window", fontsize=9.5, labelpad=6)
+        axes[1].set_ylabel("Cumulative regret vs. Oracle", fontsize=9.5, labelpad=6)
+        axes[1].set_title("Cumulative regret relative to Oracle", loc="left", fontsize=10.5, fontweight="bold", pad=8)
+
+        fig.suptitle(
+            f"Online cost-sensitive model selection ({n_windows} rolling windows)",
+            x=0.015, ha="left", y=1.03, fontsize=11.5, fontweight="bold", color=INK,
+        )
+        fig.text(
+            0.015, 0.96,
+            "Linear Thompson Sampling adapts classifier choice across scenario shifts",
+            ha="left", fontsize=9, color=MUTED,
+        )
+        fig.tight_layout(rect=(0, 0, 1, 0.94))
         if save_path:
-            plt.savefig(save_path, dpi=150, bbox_inches="tight")
-        plt.close()
+            fig.savefig(save_path, dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+        plt.close(fig)
 
     def plot_selection_distribution(self, save_path: str | None = None) -> None:
-        fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-        methods, x, width = ["Linear TS", "Simple TS", "Random"], np.arange(3), 0.25
-        for i, method in enumerate(methods):
+        _apply_plot_style()
+        fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.0), facecolor="#FFFFFF")
+        for ax in axes:
+            _style_axis(ax, grid_axis="y")
+
+        methods_cfg = [("Linear TS", NAVY), ("Simple TS", TEAL), ("Random", SLATE)]
+        x, width = np.arange(3), 0.24
+        for i, (method, col) in enumerate(methods_cfg):
             vals = [self.results[method]["selection_counts"][n] for n in MODEL_NAMES]
-            axes[0].bar(x + i * width, vals, width, label=method)
-        axes[0].set_xticks(x + width)
-        axes[0].set_xticklabels(["LR", "LightGBM", "MLP"])
-        axes[0].set_xlabel("Model")
-        axes[0].set_ylabel("Count")
-        axes[0].set_title("Selection Distribution")
-        axes[0].legend()
-        axes[0].grid(alpha=0.3, axis="y")
+            axes[0].bar(x + (i - 1) * width, vals, width, label=method, color=col, alpha=0.90, zorder=3)
+            for xi, v in zip(x, vals):
+                axes[0].text(xi + (i - 1) * width, v + 0.5, str(v), ha="center", va="bottom", fontsize=8.0, color=INK)
+        axes[0].set_xticks(x)
+        axes[0].set_xticklabels(["LR", "LightGBM", "MLP"], fontsize=9.5)
+        axes[0].set_xlabel("Candidate classifier", fontsize=9.5, labelpad=6)
+        axes[0].set_ylabel("Window selections", fontsize=9.5, labelpad=6)
+        axes[0].set_ylim(0, max(max(self.results[m]["selection_counts"][n] for n in MODEL_NAMES) for m, _ in methods_cfg) + 5)
+        axes[0].set_title("Selection counts by selector", loc="left", fontsize=10.5, fontweight="bold", pad=22)
+        axes[0].legend(loc="upper left", bbox_to_anchor=(0.0, 1.09), ncol=3, frameon=False, fontsize=8.8)
+
         sels = self.results["Linear TS"]["selection_history"]
-        colors = {0: "#3498db", 1: "#2ecc71", 2: "#e74c3c"}
+        colors = {0: NAVY, 1: TEAL, 2: TERRA}
+        axes[1].step(range(len(sels)), sels, where="mid", color=GRID, linewidth=1.0, zorder=1)
         for w, s in enumerate(sels):
-            axes[1].scatter(w, s, c=colors[s], s=100)
-        for arm, color in colors.items():
-            axes[1].scatter([], [], c=color, label=["LR", "LightGBM", "MLP"][arm], s=100)
-        axes[1].set_xlabel("Window")
-        axes[1].set_ylabel("Selected")
+            axes[1].scatter(w, s, c=colors[s], s=55, edgecolors="#FFFFFF", linewidths=0.6, zorder=3)
+        axes[1].set_xlabel("Rolling evaluation window", fontsize=9.5, labelpad=6)
+        axes[1].set_ylabel("Selected classifier", fontsize=9.5, labelpad=6)
         axes[1].set_yticks([0, 1, 2])
-        axes[1].set_yticklabels(["LR", "LightGBM", "MLP"])
-        axes[1].set_title("Linear TS Over Time")
-        axes[1].legend()
-        axes[1].grid(alpha=0.3)
-        plt.tight_layout()
+        axes[1].set_yticklabels(["LR", "LightGBM", "MLP"], fontsize=9.5)
+        axes[1].set_ylim(-0.4, 2.4)
+        axes[1].set_title("Linear TS selection trajectory", loc="left", fontsize=10.5, fontweight="bold", pad=22)
+
+        fig.tight_layout()
         if save_path:
-            plt.savefig(save_path, dpi=150, bbox_inches="tight")
-        plt.close()
+            fig.savefig(save_path, dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+        plt.close(fig)
 
     def plot_model_performance(self, save_path: str | None = None) -> None:
-        fig, ax = plt.subplots(figsize=(14, 6))
+        _apply_plot_style()
+        fig, ax = plt.subplots(figsize=(10.2, 4.1), facecolor="#FFFFFF")
+        _style_axis(ax, grid_axis="y")
         windows = [wr["window"] for wr in self.exp.window_results]
-        colors = ["#3498db", "#2ecc71", "#e74c3c"]
-        labels = {"logistic_regression": "LR", "lightgbm": "LightGBM", "mlp": "MLP"}
-        for name, color in zip(MODEL_NAMES, colors):
+        specs = [
+            ("logistic_regression", "LR", NAVY, "-", "o"),
+            ("lightgbm", "LightGBM", TEAL, "--", "s"),
+            ("mlp", "MLP", TERRA, "-.", "^"),
+        ]
+        for name, label, color, ls, marker in specs:
             rewards = [wr["model_rewards"][name] for wr in self.exp.window_results]
-            ax.plot(windows, rewards, marker="o", label=labels[name], color=color, linewidth=2)
-        ax.set_xlabel("Window")
-        ax.set_ylabel("Reward")
-        ax.set_title("Model Performance")
-        ax.legend()
-        ax.grid(alpha=0.3)
-        plt.tight_layout()
+            ax.plot(
+                windows, rewards, label=label, color=color, linestyle=ls, linewidth=1.8,
+                marker=marker, markersize=3.8, markeredgecolor="#FFFFFF", markeredgewidth=0.5, zorder=3,
+            )
+        ax.set_xlabel("Rolling evaluation window", fontsize=9.5, labelpad=6)
+        ax.set_ylabel("Per-window reward (higher is better)", fontsize=9.5, labelpad=6)
+        ax.set_title("Candidate classifier rewards across windows", loc="left", fontsize=11, fontweight="bold", pad=22)
+        ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.09), ncol=3, frameon=False, fontsize=9)
+        fig.tight_layout()
         if save_path:
-            plt.savefig(save_path, dpi=150, bbox_inches="tight")
-        plt.close()
+            fig.savefig(save_path, dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+        plt.close(fig)
 
     def plot_context_weights(self, save_path: str | None = None) -> None:
+        _apply_plot_style()
         weights = self.exp.methods["Linear TS"].get_context_weights()
         if not weights:
             return
-        labels_4d = ["high_risk", "high_volume", "cost_sensitive", "intercept"]
-        fig, ax = plt.subplots(figsize=(10, 5))
+        labels_4d = ["High risk", "High volume", "Cost sensitive", "Intercept"]
+        fig, ax = plt.subplots(figsize=(8.6, 4.2), facecolor="#FFFFFF")
+        _style_axis(ax, grid_axis="y")
         n_features = len(list(weights.values())[0])
-        x, width, colors = np.arange(n_features), 0.25, ["#3498db", "#2ecc71", "#e74c3c"]
+        x, width, colors = np.arange(n_features), 0.24, [NAVY, TEAL, TERRA]
         for i, (name, weight) in enumerate(weights.items()):
-            ax.bar(x + i * width, weight, width, label=name.replace("_", " ").title(), color=colors[i])
-        ax.set_xticks(x + width)
-        ax.set_xticklabels(labels_4d if n_features == 4 else CONTEXT_FEATURES[:n_features])
-        ax.set_ylabel("Weight")
-        ax.set_title("Linear TS Context Weights")
-        ax.legend()
-        ax.axhline(0, color="black", linewidth=0.5)
-        ax.grid(axis="y", alpha=0.3)
-        plt.tight_layout()
+            ax.bar(x + (i - 1) * width, weight, width, label=name.replace("_", " ").title(), color=colors[i], alpha=0.90, zorder=3)
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels_4d if n_features == 4 else CONTEXT_FEATURES[:n_features], fontsize=9.5)
+        ax.set_ylabel("Posterior mean weight", fontsize=9.5, labelpad=6)
+        ax.set_title("Linear TS posterior context weights", loc="left", fontsize=11, fontweight="bold", pad=22)
+        ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.09), ncol=3, frameon=False, fontsize=9)
+        ax.axhline(0, color=SPINE, linewidth=0.8, zorder=1)
+        fig.tight_layout()
         if save_path:
-            plt.savefig(save_path, dpi=150, bbox_inches="tight")
-        plt.close()
+            fig.savefig(save_path, dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+        plt.close(fig)
 
 
 class ScenarioAnalysis:
@@ -440,6 +567,7 @@ class ScenarioAnalysis:
         return self.scenarios
 
     def plot_scenario_heatmap(self, save_path: str | None = None) -> None:
+        _apply_plot_style()
         if not self.scenarios:
             self.classify_scenarios()
         types = ["Normal", "High-Risk", "High-Volume", "Cost-Sensitive"]
@@ -447,18 +575,22 @@ class ScenarioAnalysis:
         for t in types:
             wins = [s for s in self.scenarios if s["primary"] == t]
             if wins:
-                valid.append(t)
+                valid.append(f"{t} (n={len(wins)})")
                 matrix.append([np.mean([w["model_rewards"][m] for w in wins]) for m in MODEL_NAMES])
         if not matrix:
             return
-        fig, ax = plt.subplots(figsize=(10, 6))
-        im = ax.imshow(matrix, cmap="RdYlGn", aspect="auto")
+        arr = np.array(matrix, dtype=float)
+        vmin, vmax = float(arr.min()), float(arr.max())
+        mid = 0.5 * (vmin + vmax)
+        fig, ax = plt.subplots(figsize=(7.2, 4.2), facecolor="#FFFFFF")
+        im = ax.imshow(arr, cmap="YlGnBu_r", aspect="auto")
         ax.set_xticks(range(3))
-        ax.set_xticklabels(["LR", "LGB", "MLP"])
+        ax.set_xticklabels(["LR", "LightGBM", "MLP"], fontsize=9.5)
         ax.set_yticks(range(len(valid)))
-        ax.set_yticklabels(valid)
-        ax.set_title("Average Reward by Scenario")
-        plt.colorbar(im, label="Reward")
+        ax.set_yticklabels(valid, fontsize=9.5)
+        ax.set_title("Mean per-window reward by scenario (bold = row best)", loc="left", fontsize=10.8, fontweight="bold", pad=10)
+        cbar = fig.colorbar(im, ax=ax, shrink=0.88)
+        cbar.set_label("Mean reward (less negative is better)", fontsize=9)
         for i, row in enumerate(matrix):
             best_idx = int(np.argmax(row))
             for j, val in enumerate(row):
@@ -468,13 +600,14 @@ class ScenarioAnalysis:
                     f"{val:.2f}",
                     ha="center",
                     va="center",
+                    fontsize=9.5,
                     fontweight="bold" if j == best_idx else "normal",
-                    color="white" if abs(val) > 0.5 else "black",
+                    color="#FFFFFF" if val < mid else INK,
                 )
-        plt.tight_layout()
+        fig.tight_layout()
         if save_path:
-            plt.savefig(save_path, dpi=150, bbox_inches="tight")
-        plt.close()
+            fig.savefig(save_path, dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
+        plt.close(fig)
 
 
 def _package_version(name: str) -> str:

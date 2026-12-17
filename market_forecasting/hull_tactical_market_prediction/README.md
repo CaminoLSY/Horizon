@@ -16,6 +16,7 @@ Results from 4 purged folds on the public training file (7,048 rows, 371 feature
 Mean out-of-fold Spearman 0.022 (std 0.021). Weak signal; this is an internal CV, not the competition server.
 
 ![cv spearman](results/cv_spearman.png)
+*Figure: Out-of-fold Spearman correlation across four purged expanding-window folds (`10`-row embargo).*
 
 More: `results/cv_results.csv`, `results/feature_importance.csv`.
 
@@ -27,3 +28,7 @@ python -m hull_tactical_market_prediction.cli --config configs/smoke.yaml --outp
 ```
 
 Smoke uses synthetic data. For the real run, put Kaggle `train.csv` at `data/train.csv` and use `--config configs/full.yaml --output results`. Hyperparameters are fixed (no Optuna).
+
+## 中文摘要
+
+Hull Tactical 市场预测竞赛方案的整理复现（Kaggle 银牌，163/3677）：用滞后特征与 LightGBM，在 4 折 Purged+embargo 时序交叉验证下得到平均 Spearman 0.022（std 0.021）；相较原 notebook 去除了回填/全局中位数填充等前视泄露。
