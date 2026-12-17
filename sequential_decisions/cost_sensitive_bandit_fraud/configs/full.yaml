@@ -1,0 +1,15 @@
+experiment:
+  data_mode: csv
+  data_path: data/train_transaction.csv
+  output_dir: results
+  train_days: 30
+  val_days: 7
+  test_days: 3
+  n_windows: 60
+  random_seed: 42
+  warmup_rounds: 2
+  context_dim: 4
+  save_figures: true
+  parallel: false
+  n_workers_model: 1
+  parallel_threshold: 20000

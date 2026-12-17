@@ -1,0 +1,39 @@
+experiment:
+  data_mode: synthetic
+  synthetic:
+    seed: 7
+    days: 12
+    rows_per_day: 500
+  output_dir: results_smoke
+  train_days: 4
+  val_days: 1
+  test_days: 1
+  n_windows: 4
+  random_seed: 42
+  warmup_rounds: 1
+  context_dim: 4
+  save_figures: true
+  parallel: false
+  n_workers_model: 1
+  parallel_threshold: 20000
+
+model:
+  logistic_regression:
+    model_params:
+      max_iter: 200
+      tol: 0.001
+      C: 0.5
+  lightgbm:
+    model_params:
+      n_estimators: 25
+      num_leaves: 15
+      max_depth: 4
+      learning_rate: 0.1
+      min_child_samples: 20
+  mlp:
+    model_params:
+      hidden_layer_sizes: [32]
+      max_iter: 60
+      batch_size: 256
+      early_stopping: true
+      validation_fraction: 0.1
