@@ -16,13 +16,20 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install tooling and local studies
+      - name: Install tooling
         run: |
-          python -m pip install --upgrade pip ruff pytest
+          python -m pip install --upgrade pip
+          python -m pip install "ruff==0.16.4" "pytest==9.1.1"
+      - name: Install local studies
+        run: |
           for p in $(find . -name pyproject.toml -not -path './.git/*' | sort); do
             python -m pip install -e "$(dirname "$p")"
           done
       - name: Lint
         run: ruff check .
       - name: Test
-        run: pytest -q
+        run: |
+          for p in $(find . -name pyproject.toml -not -path './.git/*' | sort); do
+            d=$(dirname "$p")
+            if grep -q '^\[project\]' "$p"; then pytest -q "$d"; fi
+          done
