@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="366" viewBox="0 0 1100 366" role="img" aria-label="Horizon study map">
+  <rect width="1100" height="366" fill="#FFFFFF"/>
+  <text x="36" y="40" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="2.2" fill="#64748B">STUDY MAP</text>
+  <text x="1064" y="40" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748B">Horizon · 2 studies</text>
+  <rect x="36" y="62" width="504" height="270" rx="14" fill="#FAFBFD" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="36" y="62" width="504" height="6" rx="3" fill="#1B365D"/>
+  <text x="62" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#1B365D">01 · SEQUENTIAL DECISIONS</text>
+  <text x="62" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.4" fill="#0F172A">Cost-sensitive bandit fraud</text>
+  <text x="62" y="166" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#64748B">IEEE-CIS · 50 rolling windows · seed 42 · IEEE CCAI 2026</text>
+  <line x1="62" y1="184" x2="514" y2="184" stroke="#E2E8F0" stroke-width="1.2"/>
+  <circle cx="67" cy="209" r="3.2" fill="#1B365D"/>
+  <text x="80" y="214" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Linear Thompson Sampling: avg reward −0.820</text>
+  <circle cx="67" cy="240" r="3.2" fill="#1B365D"/>
+  <text x="80" y="245" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Random −0.980; Always-LR −0.757 (single-seed caveat)</text>
+  <circle cx="67" cy="271" r="3.2" fill="#1B365D"/>
+  <text x="80" y="276" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Model picks (LR / LGB / MLP): 26 / 17 / 7</text>
+  <text x="62" y="309" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#64748B">sequential_decisions/cost_sensitive_bandit_fraud</text>
+  <rect x="560" y="62" width="504" height="270" rx="14" fill="#FAFBFD" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="560" y="62" width="504" height="6" rx="3" fill="#2A7B6F"/>
+  <text x="586" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#2A7B6F">02 · MARKET FORECASTING</text>
+  <text x="586" y="139" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.4" fill="#0F172A">Hull Tactical market prediction</text>
+  <text x="586" y="166" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#64748B">Kaggle Silver (163 / 3,677) · 4 purged folds · 371 features</text>
+  <line x1="586" y1="184" x2="1038" y2="184" stroke="#E2E8F0" stroke-width="1.2"/>
+  <circle cx="591" cy="209" r="3.2" fill="#2A7B6F"/>
+  <text x="604" y="214" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Out-of-fold Spearman 0.022 ± 0.021</text>
+  <circle cx="591" cy="240" r="3.2" fill="#2A7B6F"/>
+  <text x="604" y="245" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">10-row embargo, forward-fill imputation</text>
+  <circle cx="591" cy="271" r="3.2" fill="#2A7B6F"/>
+  <text x="604" y="276" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Validation rows: 1,712 / 1,712 / 1,712 / 1,702</text>
+  <text x="586" y="309" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#64748B">market_forecasting/hull_tactical_market_prediction</text>
+</svg>

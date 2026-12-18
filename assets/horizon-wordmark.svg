@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="172" viewBox="0 0 920 172" role="img" aria-label="Horizon">
+  <rect width="920" height="172" fill="#FFFFFF"/>
+  <g transform="translate(34 0)">
+    <path d="M6 122 L20 122 L12 74 L-2 74 Z" fill="#1B365D"/>
+    <path d="M34 122 L48 122 L38 52 L24 52 Z" fill="#2A7B6F"/>
+    <path d="M62 122 L76 122 L68 66 L54 66 Z" fill="#C85A32"/>
+    <circle cx="95" cy="112" r="6" fill="#D49A2A"/>
+  </g>
+  <text x="164" y="96" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="66" font-weight="700" letter-spacing="-1.5" fill="#0F172A">Horizon</text>
+  <text x="167" y="134" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="21" fill="#64748B">Quantitative finance and sequential decision-making</text>
+</svg>
