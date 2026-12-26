@@ -9,6 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2A7B6F?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-1B365D?style=flat-square" alt="Python 3.10+">
   <a href="https://github.com/CaminoLSY/Horizon/releases"><img src="https://img.shields.io/github/v/release/CaminoLSY/Horizon?style=flat-square" alt="Release"></a>
+  <a href="https://ieeexplore.ieee.org/abstract/document/11641965"><img src="https://img.shields.io/badge/IEEE%20Xplore-Paper-1B365D?style=flat-square" alt="IEEE CCAI 2026 paper"></a>
 </p>
 
 <p align="center">
@@ -25,7 +26,7 @@ Horizon contains two self-contained studies in quantitative finance and sequenti
 
 | Study | Setting | Headline |
 |---|---|---|
-| [cost_sensitive_bandit_fraud](sequential_decisions/cost_sensitive_bandit_fraud/) | 50 rolling IEEE-CIS windows (IEEE CCAI 2026) | Linear Thompson Sampling averages `-0.820` reward vs. `-0.980` for Random (~16% lower cost) |
+| [cost_sensitive_bandit_fraud](sequential_decisions/cost_sensitive_bandit_fraud/) | 50 rolling IEEE-CIS windows ([IEEE CCAI 2026](https://ieeexplore.ieee.org/abstract/document/11641965)) | Linear Thompson Sampling averages `-0.820` reward vs. `-0.980` for Random (~16% lower cost) |
 | [hull_tactical_market_prediction](market_forecasting/hull_tactical_market_prediction/) | Kaggle Hull Tactical (Silver, 163/3,677), 4 purged folds | Clean modular LightGBM pipeline (`371` features, `10`-row embargo); OOF Spearman `0.022 +/- 0.021` |
 
 ## Results
