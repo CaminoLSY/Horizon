@@ -1,0 +1,37 @@
+name: cross-platform
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  limit-order-book:
+    name: LOB parity (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install tooling and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "maturin>=1.7,<2" "pytest==9.1.1" "numpy>=1.24" "pandas>=2.0" "matplotlib>=3.7" "pyyaml>=6.0"
+      - name: Install studies (wheel build for the Rust study, editable for the Python studies)
+        shell: bash
+        run: |
+          python -m pip install ./market_forecasting/limit_order_book_audit
+          python -m pip install --no-deps -e ./market_forecasting/hull_tactical_market_prediction
+          python -m pip install --no-deps -e ./sequential_decisions/cost_sensitive_bandit_fraud
+      - name: LOB parity, hash-chain and conservation tests
+        run: pytest -q market_forecasting/limit_order_book_audit

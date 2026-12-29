@@ -1,0 +1,6 @@
+seed: 42
+n_events: [10000, 50000]
+warmups: 1
+repetitions: 3
+start_price_ticks: 1000000
+max_recent_pool: 50000

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="366" viewBox="0 0 1100 366" role="img" aria-label="Horizon · Econ/Fin study map">
-  <rect width="1100" height="366" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="660" viewBox="0 0 1100 660" role="img" aria-label="Horizon · Econ/Fin study map">
+  <rect width="1100" height="660" fill="#FFFFFF"/>
   <text x="36" y="40" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="2.2" fill="#64748B">STUDY MAP</text>
-  <text x="1064" y="40" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748B">Econ/Fin · 2 studies</text>
+  <text x="1064" y="40" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748B">Econ/Fin · 3 studies</text>
   <rect x="36" y="62" width="504" height="270" rx="14" fill="#FAFBFD" stroke="#E2E8F0" stroke-width="1.5"/>
   <rect x="36" y="62" width="504" height="6" rx="3" fill="#1B365D"/>
   <text x="62" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#1B365D">01 · SEQUENTIAL DECISIONS</text>
@@ -28,4 +28,17 @@
   <circle cx="591" cy="271" r="3.2" fill="#2A7B6F"/>
   <text x="604" y="276" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Validation rows: 1,712 / 1,712 / 1,712 / 1,702</text>
   <text x="586" y="309" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#64748B">market_forecasting/hull_tactical_market_prediction</text>
+  <rect x="36" y="352" width="1028" height="270" rx="14" fill="#FAFBFD" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="36" y="352" width="1028" height="6" rx="3" fill="#C85A32"/>
+  <text x="62" y="392" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#C85A32">03 · MARKET FORECASTING · MARKET MICROSTRUCTURE</text>
+  <text x="62" y="429" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.4" fill="#0F172A">Limit order book and hash-chained audit trail</text>
+  <text x="62" y="456" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" fill="#64748B">Rust matching core (PyO3) · integer ticks · SHA-256 audit chain · synthetic seeded order flow</text>
+  <line x1="62" y1="474" x2="1038" y2="474" stroke="#E2E8F0" stroke-width="1.2"/>
+  <circle cx="67" cy="499" r="3.2" fill="#C85A32"/>
+  <text x="80" y="504" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Price-time priority: BTreeMap price levels + FIFO queues; trades execute at the maker price</text>
+  <circle cx="67" cy="530" r="3.2" fill="#C85A32"/>
+  <text x="80" y="535" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">SHA-256 hash chain over canonical event bytes; the Python reference reproduces every digest</text>
+  <circle cx="67" cy="561" r="3.2" fill="#C85A32"/>
+  <text x="80" y="566" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" fill="#0F172A">Independent verify_chain re-executes events and reports the first mismatching index</text>
+  <text x="62" y="599" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" fill="#64748B">market_forecasting/limit_order_book_audit</text>
 </svg>
