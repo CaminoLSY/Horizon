@@ -55,10 +55,12 @@ def make_traces():
     burst = burst_trace()
     synthetic_a = generate_order_flow(4000, seed=7)
     synthetic_b = generate_order_flow(6000, seed=2026)
+    synthetic_cancel = generate_order_flow(2500, seed=7, profile="cancel_stress")
     return [
         ("burst", burst, None),
         ("synthetic_seed7", None, synthetic_a),
         ("synthetic_seed2026", None, synthetic_b),
+        ("synthetic_cancel_stress_seed7", None, synthetic_cancel),
     ]
 
 

@@ -1,6 +1,11 @@
 seed: 42
+profiles: [baseline, cancel_stress]
 n_events: [100000, 1000000]
-warmups: 2
-repetitions: 7
+warmups: 1
+repetitions: 3
 start_price_ticks: 1000000
 max_recent_pool: 50000
+latency_events: 300000
+latency_chunk_events: 2000
+latency_passes: 2
+latency_warmups: 1

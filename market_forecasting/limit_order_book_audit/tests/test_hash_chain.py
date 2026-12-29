@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from types import SimpleNamespace
 
 import pytest
 from limit_order_book_audit import (
@@ -14,6 +15,7 @@ from limit_order_book_audit import (
     initial_chain_hex,
     to_columns,
 )
+from limit_order_book_audit import reference as reference_module
 from limit_order_book_audit.synthetic import generate_order_flow
 
 INITIAL_HEX = "11b126cb0ecfb40b6104d9d472a17aa372ea3cfbfbd8628557e7cdb89468e1ff"
@@ -200,3 +202,63 @@ def test_hash_disabled_mode_has_no_digest_and_identical_fills():
     py_records, py_hashes, py_final = reference.process_batch({name: columns[name].tolist() for name in columns})
     assert py_records == plain_records
     assert py_hashes == [] and py_final == ""
+
+
+def test_reference_hash_chain_false_skips_hashing_and_matches_hashed_fills():
+    columns = generate_order_flow(1200, seed=17, profile="cancel_stress")
+    payload = {name: columns[name].tolist() for name in columns}
+
+    hashed = ReferenceEngine(hash_chain=True)
+    hashed_records, hashed_hashes, hashed_final = hashed.process_batch(payload)
+    plain = ReferenceEngine(hash_chain=False)
+    plain_records, plain_hashes, plain_final = plain.process_batch(payload)
+    assert hashed_records is not None and plain_records is not None
+    # Return convention without hashing: empty per-event hash list, empty final/current hex,
+    # and an empty string in each collected record's ``chain_hash`` field.
+    assert len(hashed_hashes) == 1200 and len(hashed_final) == 64
+    assert plain_hashes == []
+    assert plain_final == "" and plain.current_chain_hex == ""
+    assert all(record["chain_hash"] == "" for record in plain_records)
+    assert all(len(record["chain_hash"]) == 64 for record in hashed_records)
+    for hashed_record, plain_record in zip(hashed_records, plain_records):
+        assert {key: value for key, value in hashed_record.items() if key != "chain_hash"} == {
+            key: value for key, value in plain_record.items() if key != "chain_hash"
+        }
+    hashed_summary = hashed.snapshot_summary()
+    plain_summary = plain.snapshot_summary()
+    assert hashed_summary["final_chain_hex"] == hashed_final
+    assert plain_summary["final_chain_hex"] == ""
+    assert hashed_summary["hash_chain_enabled"] is True
+    assert plain_summary["hash_chain_enabled"] is False
+    for key in hashed_summary:
+        if key not in ("final_chain_hex", "hash_chain_enabled"):
+            assert plain_summary[key] == hashed_summary[key]
+    plain.check_invariants()
+    hashed.check_invariants()
+
+    # collect=False with hashing disabled still matches and returns no chain material.
+    plain_batch = ReferenceEngine(hash_chain=False)
+    records, hashes, final_hex = plain_batch.process_batch(payload, collect=False)
+    assert records is None and hashes == [] and final_hex == ""
+    assert plain_batch.snapshot_summary()["final_chain_hex"] == ""
+    for key in ("trade_count", "total_traded_qty", "total_filled_qty", "total_cancelled_qty", "open_orders"):
+        assert plain_batch.snapshot_summary()[key] == hashed_summary[key]
+
+    # Prove SHA-256 and canonical message encoding are never called when hash_chain=False.
+    def _forbidden(*args, **kwargs):
+        raise AssertionError("hash_chain=False must not compute SHA-256 digests or encode messages")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(reference_module, "hashlib", SimpleNamespace(sha256=_forbidden))
+        patch.setattr(reference_module, "encode_message", _forbidden)
+        guarded = ReferenceEngine(hash_chain=False)
+        guarded_records, guarded_hashes, guarded_final = guarded.process_batch(payload)
+        assert guarded_hashes == [] and guarded_final == ""
+        assert guarded_records is not None
+        assert [record["fills"] for record in guarded_records] == [record["fills"] for record in plain_records]
+        assert [record["cancelled_qty"] for record in guarded_records] == [
+            record["cancelled_qty"] for record in plain_records
+        ]
+        for key in ("trade_count", "total_traded_qty", "total_filled_qty", "total_cancelled_qty", "open_orders"):
+            assert guarded.snapshot_summary()[key] == hashed_summary[key]
+        guarded.check_invariants()

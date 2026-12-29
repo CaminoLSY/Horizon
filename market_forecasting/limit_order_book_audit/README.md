@@ -16,11 +16,11 @@ Can a standard price-time priority limit order book be built from exact integer 
 | `src/hash_chain.rs` | Canonical binary encoding and rolling SHA-256 chain (`sha2`), Rust unit tests |
 | `src/limit_order_book_audit/reference.py` | Pure-Python reference engine and reference hash chain (standard library only: `hashlib`, `struct`, `deque`, `bisect`) |
 | `src/limit_order_book_audit/engine.py` | Python wrapper `OrderBookEngine`, `to_columns`, and the independent auditor `verify_chain` |
-| `src/limit_order_book_audit/synthetic.py` | Seeded synthetic order-flow generator (`numpy.random.default_rng`) |
-| `src/limit_order_book_audit/benchmark.py` | Benchmark CLI, figures and manifest with `code_pin` hashes |
+| `src/limit_order_book_audit/synthetic.py` | Seeded synthetic order-flow generator (`numpy.random.default_rng`) with named profiles (`baseline`, `cancel_stress`) |
+| `src/limit_order_book_audit/benchmark.py` | Benchmark CLI (2×2 engine × hash-chain grid, micro-batch tail latency), figures and manifest with `code_pin` hashes |
 | `src/limit_order_book_audit/io_utils.py` | Crash-safe atomic writes (sibling temp file, `fsync`, `os.replace`) |
-| `tests/` | Matching, parity, hash-chain, tamper, conservation, validation, determinism, atomic-write and benchmark smoke tests |
-| `configs/smoke.yaml`, `configs/full.yaml` | Benchmark grids |
+| `tests/` | Matching, parity, hash-chain, tamper, conservation, validation, determinism, profile, matched-metric, atomic-write and benchmark smoke tests |
+| `configs/smoke.yaml`, `configs/full.yaml` | Benchmark grids (profiles, trace sizes, repetitions, micro-batch latency settings) |
 
 ## Matching semantics and complexity
 
@@ -68,7 +68,7 @@ chain_{i+1} = SHA256(chain_i || msg_i)
 
 with raw 32-byte digests concatenated; Python displays digests as 64 lowercase hex characters. `seq` is inside the message, so swapping two events — even two orders that both produce no fills — changes `chain_{i+1}`.
 
-The Rust implementation (`sha2::Sha256` in `src/hash_chain.rs`) and the Python reference (`struct.pack` + `hashlib.sha256` in `reference.py`) implement this layout independently. The tests assert that the lists of per-event hex digests and the final head are identical for a deterministic burst trace and two seeded synthetic traces, and re-derive the whole chain a third time from `int.to_bytes` + `hashlib`. `OrderBookEngine(hash_chain=False)` runs the same matching core without absorbing messages, which isolates the exact cost of the audit trail in the benchmark.
+The Rust implementation (`sha2::Sha256` in `src/hash_chain.rs`) and the Python reference (`struct.pack` + `hashlib.sha256` in `reference.py`) implement this layout independently. The tests assert that the lists of per-event hex digests and the final head are identical for a deterministic burst trace and seeded synthetic traces (both profiles), and re-derive the whole chain a third time from `int.to_bytes` + `hashlib`. `OrderBookEngine(hash_chain=False)` and `ReferenceEngine(hash_chain=False)` run the same matching core without absorbing messages: `process_batch` returns `(records, [], "")`, `current_chain_hex` is `""`, and collected records carry `chain_hash = ""`; with hashing disabled neither engine calls its SHA-256 routine or encodes a canonical message (asserted in tests by monkeypatching both away). This isolates the exact cost of the audit trail in the benchmark and lets the 2×2 design compare Python and Rust under matched hash-chain conditions.
 
 ### Verification and threat model
 
@@ -102,46 +102,53 @@ python -m limit_order_book_audit.benchmark --config configs/full.yaml --output r
 
 Editable installs of this mixed Rust/Python project require a virtual environment (`maturin develop` / `pip install -e .`); plain `pip install <dir>` works with a system Python because it builds a regular wheel. CI (`.github/workflows/ci.yml`) installs this study non-editably and runs the Rust steps; `.github/workflows/cross-platform.yml` repeats the LOB test-suite on Ubuntu, Windows and macOS (weekly and on demand) to check that the SHA-256 chain is byte-identical across platforms. `python scripts/check.py` at the repository root runs lint, Rust checks and all study tests locally.
 
-**Benchmark protocol** (`configs/full.yaml`): seeded synthetic order flow (`seed = 42`), trace sizes `N ∈ {100_000, 1_000_000}`, 2 warm-up runs and 7 measured repetitions per engine and size, fresh engine per repetition, identical pre-generated input arrays reused. Order-flow generation and NumPy-to-list conversion are **not** timed; engine processing is. Three modes run with `collect=False` (matching and hashing run in full, per-event Python output objects are not materialised):
+**Benchmark protocol** (`configs/full.yaml`): seeded synthetic order flow (`seed = 42`), two order-flow profiles (`baseline`, `cancel_stress`), trace sizes `N ∈ {100_000, 1_000_000}`, 1 warm-up run and 3 measured repetitions per cell and mode (fresh engine per repetition, identical pre-generated input arrays reused). Order-flow generation and NumPy-to-list conversion are **not** timed; engine processing is. All four modes run with `collect=False` (matching and hashing run in full, per-event Python output objects are not materialised), forming a complete 2×2 factorial grid (engine × SHA-256 chain):
 
-1. `python_reference` — `ReferenceEngine(hash_chain=True)` on pre-converted Python int lists;
-2. `rust_nohash` — Rust core with the hash chain disabled;
-3. `rust_hashchain` — Rust core with the SHA-256 chain enabled.
+| Mode | Engine | SHA-256 chain | Input representation |
+|---|---|---|---|
+| `python_nohash` | pure-Python `ReferenceEngine(hash_chain=False)` | off (no digest/message work) | pre-converted Python `int` lists |
+| `python_hashchain` | pure-Python `ReferenceEngine(hash_chain=True)` | on | pre-converted Python `int` lists |
+| `rust_nohash` | Rust `OrderBookEngine(hash_chain=False)` | off | zero-copy `numpy.int64` columns, GIL released |
+| `rust_hashchain` | Rust `OrderBookEngine(hash_chain=True)` | on | zero-copy `numpy.int64` columns, GIL released |
 
-Reported per configuration: median and interquartile-range wall time, throughput (events/s), fills/s, median latency per event, speedup vs. the Python reference, and `hash_overhead_pct = (rust_hashchain / rust_nohash - 1) * 100`. Outputs are written atomically (`io_utils.py`): `lob_benchmark_summary.csv`, `lob_benchmark_trials.csv`, `manifest.json` (CPU model, OS, Python, NumPy/pandas/matplotlib, `rustc`/`cargo`, locked `pyo3`/`numpy`/`sha2` crate versions, seed, config, git commit, UTC timestamp, cross-engine parity check, and a `code_pin` map of SHA-256 hashes over the Rust sources, `Cargo.lock`, Python reference/engine/synthetic/benchmark modules and both config files) and the figures `lob_throughput.png` and `lob_overhead_and_latency.png`.
+Only matched hash-chain conditions are compared. For a given profile and trace length `N`:
+
+- `speedup_matching_only = median_sec(python_nohash) / median_sec(rust_nohash)` = `throughput(rust_nohash) / throughput(python_nohash)` (pure matching; neither side hashes). Filled on the `rust_nohash` summary row.
+- `speedup_with_hash_chain = median_sec(python_hashchain) / median_sec(rust_hashchain)` = `throughput(rust_hashchain) / throughput(python_hashchain)` (both sides build the full SHA-256 chain). Filled on the `rust_hashchain` summary row.
+- `hash_overhead_pct` per engine = `(median_sec(engine, hash=True) / median_sec(engine, hash=False) - 1) * 100` = `(throughput(engine, nohash) / throughput(engine, hash) - 1) * 100`, i.e. the relative wall-time cost of the audit trail inside Python and inside Rust separately (carried on both rows of that engine).
+- `matched_speedup_vs_python` is `1.0` on Python rows and equals the matched speedup above on the corresponding Rust row. Cross-condition ratios (for example unhashed Rust vs. hashed Python) are not reported as speedups.
+
+Reported per configuration: median and interquartile-range wall time, throughput (events/s), fills/s, median latency per event, matched speedups, per-engine hash overhead and `hash_delta_us_per_event` (hash-on minus hash-off median time per event for that engine). Outputs are written atomically (`io_utils.py`): `lob_benchmark_summary.csv`, `lob_benchmark_trials.csv`, `lob_tail_latency_summary.csv`, `lob_tail_latency_trials.csv`, `manifest.json` (CPU model, OS, Python, NumPy/pandas/matplotlib, `rustc`/`cargo`, locked `pyo3`/`numpy`/`sha2` crate versions, seed, config, git commit, UTC timestamp, matched-metric definitions, cross-engine parity records keyed by `<profile>:n=<N>` and `<profile>:latency_n=<N>`, and a `code_pin` map of SHA-256 hashes over the Rust sources, `Cargo.lock`, Python reference/engine/synthetic/benchmark modules and both config files) and the figures `lob_throughput.png`, `lob_overhead_and_latency.png` and `lob_tail_latency.png`. For every trace the benchmark asserts that all four modes agree exactly on trade count, traded/filled/cancelled quantities, open orders, best bid/ask and quantity residual, that both hash-chain modes end on the same 64-hex chain head, and that both no-hash modes report an empty chain; any mismatch raises and aborts the run.
+
+**Order-flow profiles** (`synthetic.py`, `PROFILES`; deterministic seeded `numpy.random.default_rng(seed)`):
+
+| Parameter | `baseline` (original generator) | `cancel_stress` |
+|---|---|---|
+| Event mix | 70% limit / 30% cancel | 50% limit / 50% cancel |
+| Aggressive share of limits | 50%, crossing opposite touch by 0–2 ticks (`cross_offsets = 3`) | 2%, priced at opposite touch with 0 extra ticks (`cross_offsets = 1`) |
+| Passive share of limits | 50%, touch minus offset 0–3 ticks (`touch_offsets = 4`) | 98%, touch minus offset 0–1 ticks (`touch_offsets = 2`) |
+| Block orders | 2% in qty 101–500 | none |
+| Regular quantity | lognormal(2.3, 0.75) rounded and clipped to 1–100 | same |
+| Mid-price | ±1 tick mean-reverting step every event, drift `(target - mid) / 4000` clamped to ±0.45 | fixed at `start_price_ticks` on every event |
+| Cancel target | uniform random id from the active pool of recent limit ids (bounded by `max_recent_pool = 50_000`; the picked id is removed from the pool) | same pool rule at a 50% cancel rate |
+
+The `baseline` profile is byte-identical to the original generator (guarded by a SHA-256 regression test). `cancel_stress` concentrates all passive flow on four price levels (`mid ± 1`, `mid ± 2`) with a 50% cancel rate; because cancels pick uniformly from the active pool of recent limits and every limit adds to a queue, resting FIFO queues behave like a reflected random walk that thickens with trace length on those four levels instead of dispersing across the book, exercising the documented `O(q_level)` cancellation cost (Rust `VecDeque::remove` memmove vs. the Python reference's linear position scan and `list` delete). Both profiles use the same seed (`42`) but separate generators, and the first `k` events of an `N`-event trace equal a `k`-event trace for the same profile and seed.
+
+**Micro-batch tail latency**: for each profile a trace of `latency_events = 300_000` events (`seed = 42`) is generated once and sliced into fixed `latency_chunk_events = 2_000` event slices (150 slices per pass). Each mode runs 1 untimed warm-up pass and then `latency_passes = 2` timed passes, with a fresh engine per pass, processing all slices sequentially through the normal `process_batch(slice, collect=False)` call (Rust releases the GIL inside the same wrapper call, so per-slice Python wrapper/validation overhead applies identically to all four modes). Every slice timing (`time.perf_counter` around the call) is saved in `lob_tail_latency_trials.csv` (`slice_sec`, `slice_ms`, `us_per_event = slice_sec / slice_size * 1e6`). P50/P95/P99 are computed with `numpy.percentile` linear interpolation over all timed slices per profile and mode (2 passes × 150 slices = 300 slices per mode) in `lob_tail_latency_summary.csv`, reported both as slice milliseconds (`p50_slice_ms`, `p95_slice_ms`, `p99_slice_ms`) and as microseconds per event (`p50_us_per_event`, `p95_us_per_event`, `p99_us_per_event = slice_percentile_seconds / chunk_events * 1e6`). These are micro-batch systems measurements that include per-slice Python wrapper/validation overhead, not exchange colocation or per-order gateway latency.
 
 ## Benchmark results
 
-Hardware: AMD Ryzen 9 5950X (16 cores / 32 threads), `seed = 42`, 2 warm-ups + 7 measured repetitions per mode and size (`collect=False`; generation and input conversion untimed). Raw trials (42 rows) in `results/lob_benchmark_trials.csv`; manifest with `code_pin` in `results/manifest.json`. All Rust final chain heads matched the Python reference chain (`parity.final_chain_hex_matches_reference = true`).
-
-![LOB throughput](results/lob_throughput.png)
-*Engine throughput (events/s, median with IQR error bars) across modes and trace sizes.*
-
-![Hash-chain overhead and latency](results/lob_overhead_and_latency.png)
-*Per-event latency and relative cost of enabling the per-event SHA-256 hash chain.*
-
-| Events `N` | Mode | Median (s) [IQR] | Throughput (events/s) | Latency (µs/event) | Speedup vs. Python | Hash overhead |
-|---:|---|---:|---:|---:|---:|---:|
-| 100,000 | Python reference (+ SHA-256) | 0.5436 [0.0547] | 183,958 | 5.436 | 1.00× | — |
-| 100,000 | Rust (no hash chain) | 0.0312 [0.0027] | 3,209,356 | 0.312 | 17.45× | — |
-| 100,000 | Rust (+ SHA-256 chain) | 0.0473 [0.0027] | 2,114,089 | 0.473 | 11.49× | 51.8% |
-| 1,000,000 | Python reference (+ SHA-256) | 6.4948 [0.1702] | 153,970 | 6.495 | 1.00× | — |
-| 1,000,000 | Rust (no hash chain) | 0.3799 [0.0362] | 2,632,532 | 0.380 | 17.10× | — |
-| 1,000,000 | Rust (+ SHA-256 chain) | 0.5398 [0.0240] | 1,852,547 | 0.540 | 12.03× | 42.1% |
-
-Summary ranges: Rust matching without hashing is **17.10–17.45×** faster than the Python reference; adding per-event SHA-256 chaining still gives **11.49–12.03×** throughput over Python, at a **42.1–51.8%** time overhead relative to unhashed Rust.
-
-*Committed full-run tables, manifest and figures live in `results/` (`lob_benchmark_summary.csv`, `lob_benchmark_trials.csv`, `manifest.json`, `lob_throughput.png`, `lob_overhead_and_latency.png`).*
+<!-- BENCHMARK_RESULTS -->
 
 ## Limitations
 
-- **Synthetic order flow, not exchange-calibrated.** Prices follow a mean-reverting integer random walk with a one-tick half-spread; 70% limits (half passive near touch, half crossing), 30% cancels drawn from a bounded pool of recent IDs. The generator does not simulate matching, so some cancels target orders already filled or cancelled and become valid no-ops. Absolute throughput and fill rates depend on this generator and say nothing about real venues.
+- **Synthetic order flow, not exchange-calibrated.** Two seeded generator profiles are used: `baseline` (70% limits / 30% cancels, half passive near touch, half crossing, 2% block orders) and `cancel_stress` (50% limits / 50% cancels, 98% passive within two ticks of a fixed mid-price with no block orders, concentrating queues on four price levels); exact parameters are tabulated above. The generator does not simulate matching, so some cancels target orders already filled or cancelled and become valid no-ops. Absolute throughput, depth and fill rates depend on these generators and say nothing about real venues.
 - **Single-threaded deterministic core by design.** One `OrderBookEngine` processes a total order of events so the audit chain is unambiguous; the GIL is released during the Rust batch loop, which allows other Python threads or processes to run independent books/traces concurrently, not parallelism inside one book.
-- **Batch throughput, not exchange latency.** Timings are median wall-clock batch times on a throughput-oriented desktop CPU (AMD Ryzen 9 5950X in the committed run) with `collect=False`; they exclude generator, file I/O and Python object marshalling, and are not colocation, tail-latency or order-gateway benchmarks. Relative orders (Python vs. Rust, hashed vs. unhashed) are the meaningful output; absolute numbers shift with CPU, Rust version and machine load, so IQRs and raw trials are reported.
-- **Hash overhead is material.** Matching an integer-tick order is cheap in Rust, so one SHA-256 compression over a fresh message per event is a large *relative* addition (see `hash_overhead_pct` in the committed results). The chain hashes every event individually; batching, Merkle trees or deferred anchoring are not implemented.
-- **Data-structure costs.** Best-price lookup is `O(log P)` and cancel is `O(q_level)` at its price level (`VecDeque::remove` shift); there are no intrusive order lists, no price-level hash maps and no snapshot serialization of book state. Memory grows with submitted order IDs (duplicate prevention and ledger).
+- **Batch throughput and micro-batch tail latency, not exchange latency.** Batch timings are median wall-clock times and tail latencies are P50/P95/P99 over sequential fixed-size `2_000`-event micro-batch slices (fresh engine per pass) on a throughput-oriented desktop CPU (AMD Ryzen 9 5950X in the committed run) with `collect=False`. They exclude order-flow generation, file I/O and Python object marshalling, but micro-batch latency includes the per-slice Python wrapper and validation call overhead identically for all four modes; neither is a colocation, order-gateway or hardware tail-latency benchmark. Relative orders (Python vs. Rust within matched hash-chain conditions, hashed vs. unhashed within each engine, `baseline` vs. `cancel_stress`) are the meaningful output; absolute numbers shift with CPU, Rust version and machine load, so IQRs and raw slice trials are reported.
+- **Hash overhead is material.** Matching an integer-tick order is cheap in Rust, so one SHA-256 compression over a fresh message per event is a large *relative* addition (see `hash_overhead_pct` per engine in the results). The chain hashes every event individually; batching, Merkle trees or deferred anchoring are not implemented.
+- **Data-structure costs.** Best-price lookup is `O(log P)` and cancel is `O(q_level)` at its price level: Rust shifts a `VecDeque` (`VecDeque::remove`), while the Python reference scans the level for the order position and deletes from a `list`; the `cancel_stress` profile concentrates passive flow on four price levels to exercise this path and the measured effect is reported in the results. There are no intrusive order lists, no price-level hash maps and no snapshot serialization of book state. Memory grows with submitted order IDs (duplicate prevention and ledger).
 - **Audit scope.** See the threat model above: tamper-evidence for a logged trace relative to an anchored head, not proof of external market truth, not tamper-proofness against an attacker who rewrites the entire log without an anchor.
 
 ## 中文摘要
 
-本研究用 Rust 实现整数 tick 的价格-时间优先限价订单簿（PyO3 扩展，批量处理时释放 GIL，列式 `numpy.int64` 零拷贝输入），并为每个已处理事件构造规范小端二进制消息、计算 `chain_{i+1} = SHA256(chain_i || msg_i)` 的 SHA-256 哈希链。纯 Python 参考引擎只依赖标准库独立实现相同撮合规则与相同字节布局，测试逐事件断言两种语言的全部成交、盘口快照与中间摘要逐字节一致。独立审计函数 `verify_chain` 仅凭原始输入事件用 Python 参考引擎从头重放，返回首个不一致下标（全部一致则为 `None`），可检测成交量/价格篡改、事件或成交顺序重排、输入字段修改、日志截断与追加。守恒与账本不变量在 ≥10,000 条随机事件上逐事件校验（每笔成交同时计入 maker 与 taker 自身订单的已成交量，故逐订单已成交合计为成交量的两倍；全局满足 `submitted = filled + open + cancelled`）。基准使用带种子的合成订单流（非真实行情），只计时引擎处理本身，并对比 Python 参考、无哈希 Rust 与带哈希链 Rust 三种模式以量化审计链开销。Ryzen 9 5950X 实测：无哈希 Rust 吞吐比 Python 参考快 17.10–17.45×；开启逐事件 SHA-256 链后仍快 11.49–12.03×（哈希链相对无哈希 Rust 增加 42.1–51.8% 时间开销），且 Rust 与 Python 最终链哈希逐字节一致。局限：合成数据未经交易所校准；单线程确定性核心是为保证全序可审计而做的设计取舍；延迟为批处理吞吐而非交易所共置延迟；哈希链只证明日志在锚定摘要之后未被修改，不证明输入事件真实反映市场，也不能单独防止整份日志被重写或尾部被截断（需外部锚定头部摘要）。
+本研究用 Rust 实现整数 tick 的价格-时间优先限价订单簿（PyO3 扩展，批量处理时释放 GIL，列式 `numpy.int64` 零拷贝输入），并为每个已处理事件构造规范小端二进制消息、计算 `chain_{i+1} = SHA256(chain_i || msg_i)` 的 SHA-256 哈希链。纯 Python 参考引擎只依赖标准库独立实现相同撮合规则与相同字节布局，测试逐事件断言两种语言的全部成交、盘口快照与中间摘要逐字节一致。独立审计函数 `verify_chain` 仅凭原始输入事件用 Python 参考引擎从头重放，返回首个不一致下标（全部一致则为 `None`），可检测成交量/价格篡改、事件或成交顺序重排、输入字段修改、日志截断与追加。守恒与账本不变量在 ≥10,000 条随机事件上逐事件校验（每笔成交同时计入 maker 与 taker 自身订单的已成交量，故逐订单已成交合计为成交量的两倍；全局满足 `submitted = filled + open + cancelled`）。基准使用带种子的合成订单流（非真实行情），采用完整的 2×2 因子设计（Python 参考 / Rust × 无哈希 / 带 SHA-256 链），仅在相同哈希链条件下比较加速比：`speedup_matching_only`（双方均无哈希）与 `speedup_with_hash_chain`（双方均带完整哈希链），并分别报告 Python 与 Rust 自身的哈希链时间开销；另提供 `baseline` 与 `cancel_stress`（50% 撤单、限价单集中于四个价位）两种订单流分布，以及固定 2,000 事件微批切片的尾部延迟（P50/P95/P99，含各模式相同的逐切片 Python 包装调用开销）。具体数值与图表见结果部分；合成数据与微批延迟的分析结论以实测表格为准。局限：合成数据未经交易所校准；单线程确定性核心是为保证全序可审计而做的设计取舍；延迟为批处理吞吐与微批切片延迟而非交易所共置或网关延迟；哈希链只证明日志在锚定摘要之后未被修改，不证明输入事件真实反映市场，也不能单独防止整份日志被重写或尾部被截断（需外部锚定头部摘要）。
