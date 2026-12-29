@@ -1,14 +1,14 @@
 <p align="center">
-  <img src="assets/horizon-wordmark.svg" width="640" alt="Horizon">
+  <img src="assets/horizon-finance-wordmark.svg" width="640" alt="Horizon-Finance · Finance">
 </p>
 
 <p align="center"><strong>Empirical quantitative finance, purged time-series validation, and sequential decision-making.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/CaminoLSY/Horizon/actions/workflows/ci.yml"><img src="https://github.com/CaminoLSY/Horizon/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/CaminoLSY/Horizon-Finance/actions/workflows/ci.yml"><img src="https://github.com/CaminoLSY/Horizon-Finance/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2A7B6F?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-1B365D?style=flat-square" alt="Python 3.10+">
-  <a href="https://github.com/CaminoLSY/Horizon/releases"><img src="https://img.shields.io/github/v/release/CaminoLSY/Horizon?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/CaminoLSY/Horizon-Finance/releases"><img src="https://img.shields.io/github/v/release/CaminoLSY/Horizon-Finance?style=flat-square" alt="Release"></a>
   <a href="https://ieeexplore.ieee.org/abstract/document/11641965"><img src="https://img.shields.io/badge/IEEE%20Xplore-Paper-1B365D?style=flat-square" alt="IEEE CCAI 2026 paper"></a>
 </p>
 
@@ -18,9 +18,9 @@
 
 ## Overview
 
-![Horizon study map](assets/horizon-overview.svg)
+![Horizon-Finance study map](assets/horizon-finance-overview.svg)
 
-Horizon contains two self-contained studies in quantitative finance and sequential decision-making. Each study ships code, configs, tests, raw result CSVs, figures, and a runtime manifest; external datasets are linked but not redistributed.
+Horizon-Finance contains two self-contained studies in quantitative finance and sequential decision-making. Each study ships code, configs, tests, raw result CSVs, figures, and a runtime manifest; external datasets are linked but not redistributed.
 
 ## Studies
 

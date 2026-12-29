@@ -1,6 +1,6 @@
 # Results
 
-Full numerical tables for the two studies in Horizon. Every value is read from the committed `results/` files; commands, data sources, and environments are in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
+Full numerical tables for the two studies in Horizon-Finance. Every value is read from the committed `results/` files; commands, data sources, and environments are in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
 ## 1. Cost-sensitive bandit fraud
 

@@ -1,6 +1,6 @@
 # Reproducibility
 
-How to recreate every number and figure in Horizon. Full result tables are in [RESULTS.md](RESULTS.md); each study's `results/` folder holds the committed raw CSV/JSON files, figures, and a `manifest.json` recording the command, seed, package versions, and git commit at run time.
+How to recreate every number and figure in Horizon-Finance. Full result tables are in [RESULTS.md](RESULTS.md); each study's `results/` folder holds the committed raw CSV/JSON files, figures, and a `manifest.json` recording the command, seed, package versions, and git commit at run time.
 
 ## Environment
 
