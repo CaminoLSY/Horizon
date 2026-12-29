@@ -2,7 +2,7 @@
   <img src="assets/horizon-wordmark.svg" width="640" alt="Horizon · Econ/Fin">
 </p>
 
-<p align="center"><strong>Empirical quantitative finance, purged time-series validation, and sequential decision-making.</strong></p>
+<p align="center"><strong>Fraud bandits, market prediction, and purged time-series validation.</strong></p>
 
 <p align="center">
   <a href="https://github.com/CaminoLSY/Horizon-Econ-Fin/actions/workflows/ci.yml"><img src="https://github.com/CaminoLSY/Horizon-Econ-Fin/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
@@ -13,57 +13,53 @@
 </p>
 
 <p align="center">
-  <a href="#studies">Studies</a> · <a href="#results">Results</a> · <a href="RESULTS.md">All result tables</a> · <a href="REPRODUCIBILITY.md">Reproducibility</a>
+  <a href="#studies">Studies</a> · <a href="#results">Results</a> · <a href="RESULTS.md">All results</a> · <a href="REPRODUCIBILITY.md">Reproduce</a>
 </p>
-
-## Overview
 
 ![Horizon · Econ/Fin study map](assets/horizon-overview.svg)
 
-Horizon contains two self-contained studies in quantitative finance and sequential decision-making. Each study ships code, configs, tests, raw result CSVs, figures, and a runtime manifest; external datasets are linked but not redistributed.
-
 ## Studies
 
-| Study | Setting | Headline |
+| Study | Setting | Result |
 |---|---|---|
-| [cost_sensitive_bandit_fraud](sequential_decisions/cost_sensitive_bandit_fraud/) | 50 rolling IEEE-CIS windows ([IEEE CCAI 2026](https://ieeexplore.ieee.org/abstract/document/11641965)) | Linear Thompson Sampling averages `-0.820` reward vs. `-0.980` for Random (~16% lower cost) |
-| [hull_tactical_market_prediction](market_forecasting/hull_tactical_market_prediction/) | Kaggle Hull Tactical (Silver, 163/3,677), 4 purged folds | Clean modular LightGBM pipeline (`371` features, `10`-row embargo); OOF Spearman `0.022 +/- 0.021` |
+| [cost_sensitive_bandit_fraud](sequential_decisions/cost_sensitive_bandit_fraud/) | IEEE-CIS, 50 rolling windows ([IEEE CCAI 2026](https://ieeexplore.ieee.org/abstract/document/11641965)) | Linear TS `-0.820` vs. Random `-0.980` reward (Always-LR `-0.757`, single seed) |
+| [hull_tactical_market_prediction](market_forecasting/hull_tactical_market_prediction/) | Kaggle Silver (`163/3,677`), 4 purged folds | OOF Spearman `0.022 ± 0.021` (`371` features, 10-row embargo) |
 
 ## Results
 
 ### Cost-sensitive bandit fraud
 
 ![Online cost-sensitive model selection](sequential_decisions/cost_sensitive_bandit_fraud/results/cumulative_reward.png)
-*Cumulative reward and regret relative to the per-window Oracle across 50 rolling IEEE-CIS windows (`seed = 42`). Linear TS averages `-0.820` reward vs. `-0.980` for Random; in this single-seed run Always-LR is lower at `-0.757`.*
+*Cumulative reward and regret vs. Oracle over 50 rolling windows (`seed = 42`).*
 
 ![Model performance](sequential_decisions/cost_sensitive_bandit_fraud/results/model_performance.png)
-*Average reward across all methods and candidate classifiers.*
+*Mean reward by method and classifier.*
 
 ![Scenario heatmap](sequential_decisions/cost_sensitive_bandit_fraud/results/scenario_heatmap.png)
-*Mean per-window reward by scenario for each method (bold = row best).*
+*Mean reward by scenario (bold = row best).*
 
 ![Selection distribution](sequential_decisions/cost_sensitive_bandit_fraud/results/selection_distribution.png)
-*Selection counts by selector and the Linear TS selection trajectory across windows.*
+*Model selections by selector and window.*
 
 ### Hull Tactical market prediction
 
 ![Purged CV Spearman](market_forecasting/hull_tactical_market_prediction/results/cv_spearman.png)
-*Out-of-fold Spearman correlation across four purged expanding-window folds with a 10-row embargo (`371` features, `7,048` rows; mean `0.022 ± 0.021`).*
+*Purged CV Spearman across 4 folds (`7,048` rows, `371` features, 10-row embargo).*
 
 ![Feature importance](market_forecasting/hull_tactical_market_prediction/results/feature_importance.png)
-*Top 15 features by normalized LightGBM split gain in the final fit.*
+*Top 15 LightGBM features by split gain.*
 
-Full tables (all methods, fold details, top features) are in [RESULTS.md](RESULTS.md).
+All tables: [RESULTS.md](RESULTS.md).
 
-## Data and models
+## Data
 
-- **IEEE-CIS Fraud Detection** (Kaggle): <https://www.kaggle.com/c/ieee-fraud-detection>. Place `train_transaction.csv` at `sequential_decisions/cost_sensitive_bandit_fraud/data/train_transaction.csv`. Raw competition data are not redistributed.
-- **Hull Tactical Market Prediction** (Kaggle): <https://www.kaggle.com/competitions/hull-tactical-market-prediction>. Place `train.csv` at `market_forecasting/hull_tactical_market_prediction/data/train.csv`. Raw competition data are not redistributed.
-- **Models**: both studies train their classifiers from scratch with the included code; no pretrained checkpoints are redistributed.
+- [IEEE-CIS Fraud Detection](https://www.kaggle.com/c/ieee-fraud-detection) → `sequential_decisions/cost_sensitive_bandit_fraud/data/train_transaction.csv`
+- [Hull Tactical Market Prediction](https://www.kaggle.com/competitions/hull-tactical-market-prediction) → `market_forecasting/hull_tactical_market_prediction/data/train.csv`
+- Competition data are not redistributed; models are trained from scratch.
 
-## Reproducibility
+## Quick start
 
-Each study has a fast synthetic smoke config (no download) and a full config that reads the Kaggle files above; see [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for environment, seeds, commands, expected outputs, and data placement.
+Synthetic smoke run (no download); full runs in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
 ```bash
 python -m pip install -e sequential_decisions/cost_sensitive_bandit_fraud
@@ -71,10 +67,8 @@ cd sequential_decisions/cost_sensitive_bandit_fraud
 python -m cost_sensitive_bandit_fraud.cli --config configs/smoke.yaml --output results_smoke
 ```
 
-## License
-
-MIT, see [LICENSE](LICENSE).
+MIT License ([LICENSE](LICENSE)).
 
 ## 中文
 
-定量金融、Purged 时序验证与序贯决策实验：IEEE-CIS 50 个滚动窗口上线性 Thompson Sampling 平均奖励 -0.820（Random -0.980；该单 seed 运行中 Always-LR 为 -0.757）；Hull Tactical 竞赛方案采用 4 折 Purged+embargo 时序验证，OOF Spearman 0.022 ± 0.021。完整数值表见 [RESULTS.md](RESULTS.md)，复现说明见 [REPRODUCIBILITY.md](REPRODUCIBILITY.md)。
+IEEE-CIS 50 个滚动窗口（IEEE CCAI 2026）：线性 TS 平均奖励 -0.820（Random -0.980；单 seed 下 Always-LR 为 -0.757）；Hull Tactical（Kaggle 银牌 163/3,677）4 折 Purged+embargo 验证 OOF Spearman 0.022 ± 0.021。全表见 [RESULTS.md](RESULTS.md)。
