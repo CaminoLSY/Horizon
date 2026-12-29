@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="366" viewBox="0 0 1100 366" role="img" aria-label="Horizon-Finance study map">
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="366" viewBox="0 0 1100 366" role="img" aria-label="Horizon · Econ/Fin study map">
   <rect width="1100" height="366" fill="#FFFFFF"/>
   <text x="36" y="40" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" letter-spacing="2.2" fill="#64748B">STUDY MAP</text>
-  <text x="1064" y="40" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748B">Horizon-Finance · 2 studies</text>
+  <text x="1064" y="40" text-anchor="end" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748B">Econ/Fin · 2 studies</text>
   <rect x="36" y="62" width="504" height="270" rx="14" fill="#FAFBFD" stroke="#E2E8F0" stroke-width="1.5"/>
   <rect x="36" y="62" width="504" height="6" rx="3" fill="#1B365D"/>
   <text x="62" y="102" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#1B365D">01 · SEQUENTIAL DECISIONS</text>
