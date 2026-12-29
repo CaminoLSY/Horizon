@@ -112,7 +112,24 @@ Reported per configuration: median and interquartile-range wall time, throughput
 
 ## Benchmark results
 
-<!-- BENCHMARK_RESULTS -->
+Hardware: AMD Ryzen 9 5950X (16 cores / 32 threads), `seed = 42`, 2 warm-ups + 7 measured repetitions per mode and size (`collect=False`; generation and input conversion untimed). Raw trials (42 rows) in `results/lob_benchmark_trials.csv`; manifest with `code_pin` in `results/manifest.json`. All Rust final chain heads matched the Python reference chain (`parity.final_chain_hex_matches_reference = true`).
+
+![LOB throughput](results/lob_throughput.png)
+*Engine throughput (events/s, median with IQR error bars) across modes and trace sizes.*
+
+![Hash-chain overhead and latency](results/lob_overhead_and_latency.png)
+*Per-event latency and relative cost of enabling the per-event SHA-256 hash chain.*
+
+| Events `N` | Mode | Median (s) [IQR] | Throughput (events/s) | Latency (µs/event) | Speedup vs. Python | Hash overhead |
+|---:|---|---:|---:|---:|---:|---:|
+| 100,000 | Python reference (+ SHA-256) | 0.5436 [0.0547] | 183,958 | 5.436 | 1.00× | — |
+| 100,000 | Rust (no hash chain) | 0.0312 [0.0027] | 3,209,356 | 0.312 | 17.45× | — |
+| 100,000 | Rust (+ SHA-256 chain) | 0.0473 [0.0027] | 2,114,089 | 0.473 | 11.49× | 51.8% |
+| 1,000,000 | Python reference (+ SHA-256) | 6.4948 [0.1702] | 153,970 | 6.495 | 1.00× | — |
+| 1,000,000 | Rust (no hash chain) | 0.3799 [0.0362] | 2,632,532 | 0.380 | 17.10× | — |
+| 1,000,000 | Rust (+ SHA-256 chain) | 0.5398 [0.0240] | 1,852,547 | 0.540 | 12.03× | 42.1% |
+
+Summary ranges: Rust matching without hashing is **17.10–17.45×** faster than the Python reference; adding per-event SHA-256 chaining still gives **11.49–12.03×** throughput over Python, at a **42.1–51.8%** time overhead relative to unhashed Rust.
 
 *Committed full-run tables, manifest and figures live in `results/` (`lob_benchmark_summary.csv`, `lob_benchmark_trials.csv`, `manifest.json`, `lob_throughput.png`, `lob_overhead_and_latency.png`).*
 
@@ -127,4 +144,4 @@ Reported per configuration: median and interquartile-range wall time, throughput
 
 ## 中文摘要
 
-本研究用 Rust 实现整数 tick 的价格-时间优先限价订单簿（PyO3 扩展，批量处理时释放 GIL，列式 `numpy.int64` 零拷贝输入），并为每个已处理事件构造规范小端二进制消息、计算 `chain_{i+1} = SHA256(chain_i || msg_i)` 的 SHA-256 哈希链。纯 Python 参考引擎只依赖标准库独立实现相同撮合规则与相同字节布局，测试逐事件断言两种语言的全部成交、盘口快照与中间摘要逐字节一致。独立审计函数 `verify_chain` 仅凭原始输入事件用 Python 参考引擎从头重放，返回首个不一致下标（全部一致则为 `None`），可检测成交量/价格篡改、事件或成交顺序重排、输入字段修改、日志截断与追加。守恒与账本不变量在 ≥10,000 条随机事件上逐事件校验（每笔成交同时计入 maker 与 taker 自身订单的已成交量，故逐订单已成交合计为成交量的两倍；全局满足 `submitted = filled + open + cancelled`）。基准使用带种子的合成订单流（非真实行情），只计时引擎处理本身，并对比 Python 参考、无哈希 Rust 与带哈希链 Rust 三种模式以量化审计链开销。局限：合成数据未经交易所校准；单线程确定性核心是为保证全序可审计而做的设计取舍；延迟为批处理吞吐而非交易所共置延迟；哈希链只证明日志在锚定摘要之后未被修改，不证明输入事件真实反映市场，也不能单独防止整份日志被重写或尾部被截断（需外部锚定头部摘要）。
+本研究用 Rust 实现整数 tick 的价格-时间优先限价订单簿（PyO3 扩展，批量处理时释放 GIL，列式 `numpy.int64` 零拷贝输入），并为每个已处理事件构造规范小端二进制消息、计算 `chain_{i+1} = SHA256(chain_i || msg_i)` 的 SHA-256 哈希链。纯 Python 参考引擎只依赖标准库独立实现相同撮合规则与相同字节布局，测试逐事件断言两种语言的全部成交、盘口快照与中间摘要逐字节一致。独立审计函数 `verify_chain` 仅凭原始输入事件用 Python 参考引擎从头重放，返回首个不一致下标（全部一致则为 `None`），可检测成交量/价格篡改、事件或成交顺序重排、输入字段修改、日志截断与追加。守恒与账本不变量在 ≥10,000 条随机事件上逐事件校验（每笔成交同时计入 maker 与 taker 自身订单的已成交量，故逐订单已成交合计为成交量的两倍；全局满足 `submitted = filled + open + cancelled`）。基准使用带种子的合成订单流（非真实行情），只计时引擎处理本身，并对比 Python 参考、无哈希 Rust 与带哈希链 Rust 三种模式以量化审计链开销。Ryzen 9 5950X 实测：无哈希 Rust 吞吐比 Python 参考快 17.10–17.45×；开启逐事件 SHA-256 链后仍快 11.49–12.03×（哈希链相对无哈希 Rust 增加 42.1–51.8% 时间开销），且 Rust 与 Python 最终链哈希逐字节一致。局限：合成数据未经交易所校准；单线程确定性核心是为保证全序可审计而做的设计取舍；延迟为批处理吞吐而非交易所共置延迟；哈希链只证明日志在锚定摘要之后未被修改，不证明输入事件真实反映市场，也不能单独防止整份日志被重写或尾部被截断（需外部锚定头部摘要）。
