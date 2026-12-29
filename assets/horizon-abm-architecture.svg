@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="960" viewBox="0 0 1620 960" role="img" aria-labelledby="abmTitle abmDesc">
+  <title id="abmTitle">Horizon agent-based market simulation architecture</title>
+  <desc id="abmDesc">Heterogeneous zero-intelligence and smart-value traders are generated from seeded inputs, simulated by a Rust/Rayon limit-order-book core and an independent Python reference, audited with exact integer welfare and cash ledgers, and summarized into Monte Carlo statistics and throughput benchmarks.</desc>
+  <defs>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#1B365D"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#2A7B6F"/>
+    </marker>
+    <marker id="arrowTerra" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#C85A32"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; fill: #1B365D; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #475569; }
+      .colhead { font-size: 17px; font-weight: 700; }
+      .cardhead { font-size: 16px; font-weight: 700; }
+      .body { font-size: 12.5px; fill: #334155; }
+      .small { font-size: 11.5px; fill: #475569; }
+      .mono { font-size: 12.5px; fill: #1E293B; }
+      .footer { font-size: 12.5px; fill: #475569; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1620" height="960" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="48" y="52" class="title">Horizon · Agent-Based Market Simulation</text>
+  <text x="48" y="79" class="subtitle">Continuous double auction with private values, unit demand and heterogeneous traders · exact integer welfare and two independent engines</text>
+  <line x1="48" y1="96" x2="1572" y2="96" stroke="#DCE3EA" stroke-width="1.5"/>
+
+  <!-- Column shells -->
+  <rect x="42" y="118" width="306" height="642" rx="14" fill="#F7F9FC" stroke="#DCE3EA" stroke-width="1.5"/>
+  <rect x="378" y="118" width="314" height="642" rx="14" fill="#F7F9FC" stroke="#DCE3EA" stroke-width="1.5"/>
+  <rect x="722" y="118" width="458" height="642" rx="14" fill="#F7F9FC" stroke="#DCE3EA" stroke-width="1.5"/>
+  <rect x="1210" y="118" width="368" height="642" rx="14" fill="#F7F9FC" stroke="#DCE3EA" stroke-width="1.5"/>
+
+  <!-- Column 1 -->
+  <text x="62" y="148" class="colhead">1 · Heterogeneous trader pool</text>
+  <text x="62" y="168" class="small">Per-side quotas from weights by largest remainder</text>
+
+  <rect x="60" y="184" width="270" height="142" rx="10" fill="#FFFFFF" stroke="#1B365D" stroke-width="2"/>
+  <rect x="60" y="184" width="8" height="142" rx="4" fill="#1B365D"/>
+  <text x="82" y="210" class="cardhead">ZI-C · budget-constrained</text>
+  <text x="82" y="232" class="body">Random quote inside own private bound:</text>
+  <text x="82" y="251" class="mono">bid: U[max(floor, best_bid+1), v]</text>
+  <text x="82" y="270" class="mono">ask: U[c, min(cap, best_ask-1)]</text>
+  <text x="82" y="292" class="body">Never bids above v or asks below c.</text>
+  <text x="82" y="310" class="body">⇒ utility ≥ 0 for every trader.</text>
+
+  <rect x="60" y="342" width="270" height="132" rx="10" fill="#FFFFFF" stroke="#C85A32" stroke-width="2"/>
+  <rect x="60" y="342" width="8" height="132" rx="4" fill="#C85A32"/>
+  <text x="82" y="368" class="cardhead">ZI-U · unconstrained</text>
+  <text x="82" y="390" class="body">Same random rule, no private budget:</text>
+  <text x="82" y="409" class="mono">bid and ask: U[price_floor, price_cap]</text>
+  <text x="82" y="431" class="body">Can buy above value or sell below cost.</text>
+  <text x="82" y="449" class="body">⇒ losses, lower efficiency.</text>
+
+  <rect x="60" y="490" width="270" height="180" rx="10" fill="#FFFFFF" stroke="#2A7B6F" stroke-width="2"/>
+  <rect x="60" y="490" width="8" height="180" rx="4" fill="#2A7B6F"/>
+  <text x="82" y="516" class="cardhead">Smart value · anchored</text>
+  <text x="82" y="538" class="body">Public reference band [R−W, R+W];</text>
+  <text x="82" y="557" class="body">M = 6, R = 125, W = 12 in full.yaml.</text>
+  <text x="82" y="579" class="mono">buyer: abstain if v−M &lt; R−W</text>
+  <text x="82" y="598" class="mono">       else quote min(v−M, R+W)</text>
+  <text x="82" y="619" class="mono">seller: abstain if c+M &gt; R+W</text>
+  <text x="82" y="638" class="mono">        else quote max(c+M, R−W)</text>
+  <text x="82" y="658" class="small">Filled quotes earn utility ≥ M.</text>
+
+  <rect x="60" y="686" width="270" height="54" rx="9" fill="#EEF3F8" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="76" y="708" class="body">Weights sum to 1 → integer quotas</text>
+  <text x="76" y="727" class="small">applied independently to buyers and sellers</text>
+
+  <!-- Column 2 -->
+  <text x="398" y="148" class="colhead">2 · Seeded session inputs</text>
+  <text x="398" y="168" class="small">NumPy default_rng(seed) · PCG64 · deterministic order</text>
+
+  <rect x="396" y="188" width="278" height="436" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="414" y="216" class="cardhead">One session · N = 2B traders</text>
+  <text x="414" y="244" class="body">1 · Buyer values</text>
+  <text x="428" y="263" class="mono">U_int{v_min … v_max} → v_i</text>
+  <text x="414" y="291" class="body">2 · Seller costs</text>
+  <text x="428" y="310" class="mono">U_int{c_min … c_max} → c_j</text>
+  <text x="414" y="338" class="body">3 · Kind assignment per side</text>
+  <text x="428" y="357" class="small">shuffle exact quota slots → kinds[N]</text>
+  <text x="414" y="385" class="body">4 · Activation schedule</text>
+  <text x="428" y="404" class="mono">S independent permutations of N</text>
+  <text x="428" y="423" class="small">M = N × S order-submission slots</text>
+  <text x="414" y="451" class="body">5 · Uniform stream</text>
+  <text x="428" y="470" class="mono">U ~ float64 shape (M, 4), in [0,1)</text>
+  <text x="428" y="489" class="small">column 0 drives integer price draws</text>
+  <text x="414" y="521" class="body">Integer mapping (exact in both languages):</text>
+  <text x="428" y="543" class="mono">price = L + floor(u × (R−L+1))</text>
+  <text x="428" y="562" class="small">clipped to [L, R] for float edges</text>
+  <line x1="414" y1="579" x2="656" y2="579" stroke="#DCE3EA" stroke-width="1"/>
+  <text x="414" y="600" class="small">Inputs are generated once outside timing</text>
+  <text x="414" y="614" class="small">and passed unchanged to both engines.</text>
+
+  <!-- Column 3 -->
+  <text x="742" y="148" class="colhead">3 · Two independent engines</text>
+  <text x="742" y="168" class="small">Same rules, same pre-generated U, same exact integer outputs</text>
+
+  <rect x="742" y="188" width="418" height="252" rx="10" fill="#FFFFFF" stroke="#2A7B6F" stroke-width="2.2"/>
+  <rect x="742" y="188" width="418" height="46" rx="10" fill="#2A7B6F"/>
+  <rect x="742" y="218" width="418" height="16" fill="#2A7B6F"/>
+  <text x="762" y="217" class="cardhead" fill="#FFFFFF" style="fill:#FFFFFF">Rust core · PyO3 + Rayon</text>
+  <text x="762" y="258" class="body">• Cancel prior resting quote on activation, then submit</text>
+  <text x="762" y="280" class="body">• Integer LOB: BTreeMap price levels + FIFO VecDeque</text>
+  <text x="762" y="302" class="body">• Price-time priority; fills execute at maker price</text>
+  <text x="762" y="324" class="body">• Exact i64 cash, utility and per-order ledgers</text>
+  <text x="762" y="346" class="body">• Independent sessions parallelised over Rayon threads</text>
+  <text x="762" y="368" class="body">• 1 / 4 / 8 / 16 threads → identical arrays and digest</text>
+  <rect x="762" y="386" width="250" height="34" rx="17" fill="#E7F3EF" stroke="#2A7B6F" stroke-width="1"/>
+  <text x="780" y="408" class="small" style="fill:#2A7B6F">GIL released during batch simulation</text>
+
+  <rect x="742" y="492" width="418" height="160" rx="10" fill="#FFFFFF" stroke="#1B365D" stroke-width="2"/>
+  <rect x="742" y="492" width="418" height="42" rx="10" fill="#1B365D"/>
+  <rect x="742" y="520" width="418" height="14" fill="#1B365D"/>
+  <text x="762" y="519" class="cardhead" style="fill:#FFFFFF">Independent Python reference</text>
+  <text x="762" y="560" class="body">• Pure Python LOB, trader rules, ledgers and welfare</text>
+  <text x="762" y="582" class="body">• Imports no Rust extension; reads the same inputs</text>
+  <text x="762" y="604" class="body">• Re-executes batch subset and full trade traces</text>
+  <text x="762" y="626" class="body">• Mismatch raises immediately; parity is an anchor</text>
+
+  <!-- Parity connector -->
+  <line x1="951" y1="442" x2="951" y2="490" stroke="#1B365D" stroke-width="2" marker-start="url(#arrowNavy)" marker-end="url(#arrowNavy)"/>
+  <rect x="828" y="446" width="246" height="40" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="951" y="463" class="small" text-anchor="middle" style="fill:#1B365D;font-weight:700">exact integer parity</text>
+  <text x="951" y="478" class="small" text-anchor="middle">≡ trades · prices · utilities · digest</text>
+
+  <!-- Column 4 -->
+  <text x="1230" y="148" class="colhead">4 · Exact accounting &amp; outputs</text>
+  <text x="1230" y="168" class="small">Integer ticks throughout; floating point only in ratios</text>
+
+  <rect x="1228" y="186" width="332" height="236" rx="10" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.5"/>
+  <text x="1246" y="212" class="cardhead">Welfare and audit identities</text>
+  <text x="1246" y="238" class="body">Sort v descending, c ascending:</text>
+  <text x="1246" y="259" class="mono">k* = #{ i : v_(i) &gt; c_(i) }</text>
+  <text x="1246" y="279" class="mono">W* = Σ (v_(i) − c_(i)), i ≤ k*</text>
+  <text x="1246" y="303" class="body">Realized surplus W = Σ trader utility ≤ W*</text>
+  <text x="1246" y="324" class="body">Allocative efficiency η = W / W*</text>
+  <text x="1246" y="348" class="body">Cash conservation: Σ cash_delta = 0</text>
+  <text x="1246" y="369" class="body">Per order: remaining + filled + cancelled = 1</text>
+  <text x="1246" y="390" class="body">Loss risk: fraction of traders with utility &lt; 0</text>
+  <text x="1246" y="410" class="body">Spread: mean quoted ask − bid after each step</text>
+
+  <rect x="1228" y="440" width="332" height="300" rx="10" fill="#FFFFFF" stroke="#2A7B6F" stroke-width="1.5"/>
+  <text x="1246" y="466" class="cardhead">Benchmark artefacts</text>
+  <text x="1246" y="492" class="body">Monte Carlo statistics</text>
+  <text x="1260" y="511" class="small">R = 1,000 sessions × 5 mixes (N = 40, S = 2)</text>
+  <text x="1246" y="536" class="body">session_summary.csv — one row per session</text>
+  <text x="1260" y="555" class="small">W, W*, η, trades, spread, losses, audit fields</text>
+  <text x="1246" y="580" class="body">mix_summary.csv — mean ± MC SE, 95% CI</text>
+  <text x="1260" y="599" class="small">re-derivable from session_summary.csv</text>
+  <text x="1246" y="624" class="body">performance_summary.csv — matched workload</text>
+  <text x="1260" y="643" class="small">Python vs Rust 1/4/8/16 threads; 500 × (80 × 8)</text>
+  <text x="1246" y="668" class="body">Three figures + manifest.json</text>
+  <text x="1260" y="687" class="small">efficiency · loss distributions · throughput</text>
+  <text x="1260" y="706" class="small">config, environment, parity status, code_pin</text>
+  <text x="1260" y="725" class="small">SHA-256 hashes over source and configs</text>
+
+  <!-- Inter-column flow arrows -->
+  <line x1="348" y1="330" x2="374" y2="330" stroke="#1B365D" stroke-width="2.2" marker-end="url(#arrowNavy)"/>
+  <line x1="348" y1="438" x2="374" y2="438" stroke="#1B365D" stroke-width="2.2" marker-end="url(#arrowNavy)"/>
+  <line x1="348" y1="560" x2="374" y2="560" stroke="#1B365D" stroke-width="2.2" marker-end="url(#arrowNavy)"/>
+
+  <line x1="692" y1="310" x2="738" y2="310" stroke="#2A7B6F" stroke-width="2.4" marker-end="url(#arrowTeal)"/>
+  <line x1="692" y1="560" x2="738" y2="560" stroke="#1B365D" stroke-width="2.4" marker-end="url(#arrowNavy)"/>
+
+  <line x1="1180" y1="314" x2="1206" y2="314" stroke="#2A7B6F" stroke-width="2.4" marker-end="url(#arrowTeal)"/>
+  <line x1="1180" y1="572" x2="1206" y2="572" stroke="#1B365D" stroke-width="2.4" marker-end="url(#arrowNavy)"/>
+
+  <!-- Footer band -->
+  <rect x="42" y="782" width="1536" height="142" rx="14" fill="#F7F9FC" stroke="#DCE3EA" stroke-width="1.5"/>
+  <text x="62" y="810" class="cardhead">Reproducibility contract</text>
+  <text x="62" y="834" class="body">• Every quantity is an integer tick; realized utility, cash deltas, first-best surplus and trade prices are exact i64 values.</text>
+  <text x="62" y="856" class="body">• Both engines consume identical pre-generated inputs; Rust releases the GIL and Rayon preserves session order, so outputs are bit-identical across thread counts.</text>
+  <text x="62" y="878" class="body">• The Python reference independently reproduces every summary field, per-trader utility, trade sequence and per-order ledger entry before outputs are written.</text>
+  <text x="62" y="904" class="footer">Grounding: Gode &amp; Sunder (1993), “Allocative Efficiency of Markets with Zero-Intelligence Traders”, Journal of Political Economy 101(1):119–137 · stylized private-value double auction, not empirical order flow.</text>
+</svg>

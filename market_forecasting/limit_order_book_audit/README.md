@@ -138,7 +138,33 @@ The `baseline` profile is byte-identical to the original generator (guarded by a
 
 ## Benchmark results
 
-<!-- BENCHMARK_RESULTS -->
+AMD Ryzen 9 5950X (`seed = 42`, 3 timed repetitions after 1 warm-up; 300 timed micro-batch slices per mode/profile of 2,000 events each).
+
+| Profile | N | Python (no hash) ev/s | Python (chain) ev/s | Rust (no hash) ev/s | Rust (chain) ev/s | No-hash speedup | With-chain speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| baseline | 100,000 | 584,715 | 288,553 | 4,532,414 | 2,770,075 | 7.75× | 9.60× |
+| baseline | 1,000,000 | 329,603 | 192,362 | 3,574,524 | 2,335,623 | 10.84× | 12.14× |
+| cancel_stress | 100,000 | 518,232 | 293,777 | 6,172,344 | 3,463,839 | 11.91× | 11.79× |
+| cancel_stress | 1,000,000 | 277,318 | 188,532 | 3,901,909 | 2,567,560 | 14.07× | 13.62× |
+
+| Profile | Mode | P50 µs/event | P95 µs/event | P99 µs/event |
+|---|---|---:|---:|---:|
+| baseline | python_nohash | 1.763 | 2.274 | 3.179 |
+| baseline | python_hashchain | 3.773 | 4.642 | 5.446 |
+| baseline | rust_nohash | 0.197 | 0.244 | 2.182 |
+| baseline | rust_hashchain | 0.332 | 0.403 | 2.293 |
+| cancel_stress | python_nohash | 2.852 | 4.198 | 4.524 |
+| cancel_stress | python_hashchain | 4.482 | 5.981 | 6.584 |
+| cancel_stress | rust_nohash | 0.174 | 0.219 | 1.994 |
+| cancel_stress | rust_hashchain | 0.302 | 0.356 | 2.062 |
+
+![lob_overhead_and_latency.png](results/lob_overhead_and_latency.png)
+
+![lob_tail_latency.png](results/lob_tail_latency.png)
+
+![lob_throughput.png](results/lob_throughput.png)
+
+Matched speedups compare equal hash-chain conditions only. Raw CSVs and `manifest.json` (`code_pin`) live in `results/`.
 
 ## Limitations
 

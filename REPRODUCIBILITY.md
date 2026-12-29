@@ -92,6 +92,18 @@ python -m limit_order_book_audit.benchmark --config configs/full.yaml --output r
 - The limit order book study uses only its seeded synthetic order-flow generator.
 - The fraud study's published paper is [IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/11641965).
 
+## 4. Agent-based market simulation
+
+```bash
+python -m pip install ./market_mechanisms/agent_based_market_simulation
+cd market_mechanisms/agent_based_market_simulation
+python -m pytest -q
+python -m agent_based_market_simulation.benchmark --config configs/smoke.yaml --output results_smoke
+python -m agent_based_market_simulation.benchmark --config configs/full.yaml --output results
+```
+
+- Purely seeded synthetic valuations and order flow (`seed = 42`); no external data. Parameters and `code_pin` are recorded in `results/manifest.json`.
+
 ## Verification
 
 ```bash

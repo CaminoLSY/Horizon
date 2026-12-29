@@ -1,0 +1,194 @@
+{
+  "study": "limit_order_book_audit",
+  "package": "limit-order-book-audit",
+  "package_version": "0.1.0",
+  "command": "python -m limit_order_book_audit.benchmark --config configs/full.yaml --output results",
+  "config_path": "configs/full.yaml",
+  "config": {
+    "seed": 42,
+    "profiles": [
+      "baseline",
+      "cancel_stress"
+    ],
+    "n_events": [
+      100000,
+      1000000
+    ],
+    "n_events_by_profile": {
+      "baseline": [
+        100000,
+        1000000
+      ],
+      "cancel_stress": [
+        100000,
+        1000000
+      ]
+    },
+    "warmups": 1,
+    "repetitions": 3,
+    "start_price_ticks": 1000000,
+    "max_recent_pool": 50000,
+    "latency_events": 300000,
+    "latency_chunk_events": 2000,
+    "latency_passes": 2,
+    "latency_warmups": 1
+  },
+  "seed": 42,
+  "timestamp_utc": "2026-12-29T12:47:59Z",
+  "git_commit": "2b0bd12426524bd46eb258547bcc7f2ccc6807e6d1d3f3ee8274be5f0b13fe7b",
+  "git_dirty": true,
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "version": "10.0.26300",
+    "machine": "AMD64",
+    "cpu_model": "AMD Ryzen 9 5950X 16-Core Processor",
+    "cpu_count": 32,
+    "python_version": "3.14.6",
+    "python_implementation": "CPython"
+  },
+  "python_packages": {
+    "numpy": "2.6.0",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "limit_order_book_audit": "0.1.0"
+  },
+  "rust": {
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+    "crates": {
+      "numpy": "0.30.0",
+      "pyo3": "0.30.1",
+      "sha2": "0.10.9"
+    }
+  },
+  "timing": {
+    "scope": "engine processing only: order-flow generation and NumPy-to-list conversion excluded; micro-batch latency includes per-slice Python wrapper/validation call overhead identically for all four modes",
+    "fresh_engine_per_repetition": true,
+    "collect": false,
+    "warmups": 1,
+    "repetitions": 3,
+    "clock": "time.perf_counter",
+    "generation_sec": {
+      "baseline:n=100000": 0.597667999973055,
+      "baseline:n=1000000": 6.0823974999948405,
+      "cancel_stress:n=100000": 0.45504530001198873,
+      "cancel_stress:n=1000000": 4.680335599987302,
+      "baseline:latency_n=300000": 1.8194413000019267,
+      "cancel_stress:latency_n=300000": 1.4311981000355445
+    },
+    "elapsed_sec_total": 108.781,
+    "modes": [
+      "python_nohash",
+      "python_hashchain",
+      "rust_nohash",
+      "rust_hashchain"
+    ],
+    "mode_meta": {
+      "python_nohash": {
+        "engine": "python",
+        "hash_chain": false
+      },
+      "python_hashchain": {
+        "engine": "python",
+        "hash_chain": true
+      },
+      "rust_nohash": {
+        "engine": "rust",
+        "hash_chain": false
+      },
+      "rust_hashchain": {
+        "engine": "rust",
+        "hash_chain": true
+      }
+    },
+    "matched_conditions": {
+      "speedup_matching_only": "median_sec(python_nohash) / median_sec(rust_nohash)",
+      "speedup_with_hash_chain": "median_sec(python_hashchain) / median_sec(rust_hashchain)",
+      "hash_overhead_pct": "(median_sec(engine, hash=True) / median_sec(engine, hash=False) - 1) * 100"
+    },
+    "profiles": [
+      "baseline",
+      "cancel_stress"
+    ],
+    "latency": {
+      "events": 300000,
+      "chunk_events": 2000,
+      "passes": 2,
+      "warmup_passes": 1,
+      "timed_slices_per_mode_per_profile": 300,
+      "percentile_method": "numpy.percentile linear interpolation over all timed slices",
+      "per_event_definition": "slice_seconds / slice_size * 1e6 microseconds per event"
+    }
+  },
+  "parity": {
+    "final_chain_hex_matches_reference": true,
+    "matching_fields_match_all_modes": true,
+    "trace_final_chain_hex": {
+      "baseline:n=100000": "c42a4c4d047d6b393bf2bbc082200df162bc2e08443f4e3284162de1a9a85268",
+      "baseline:n=1000000": "8cb87b5a1bcc8650eb0a61b6948772f0cada98596f56a9f772e733baeabe4573",
+      "cancel_stress:n=100000": "5be20e57b19f814ee2eb76b2ec9e2c8ee07beb29f7c5c2d1c012fee37d5e4323",
+      "cancel_stress:n=1000000": "56ff5ffff079ec8349990dda89fbf984dff3582afb26faaf5c95b7811e83ad21"
+    },
+    "trace_summaries": {
+      "baseline:n=100000": {
+        "trade_count": 59632,
+        "total_traded_qty": 574124,
+        "total_filled_qty": 1148248,
+        "total_cancelled_qty": 72772,
+        "open_orders": 4543
+      },
+      "baseline:n=1000000": {
+        "trade_count": 605299,
+        "total_traded_qty": 5901696,
+        "total_filled_qty": 11803392,
+        "total_cancelled_qty": 759326,
+        "open_orders": 37250
+      },
+      "cancel_stress:n=100000": {
+        "trade_count": 1911,
+        "total_traded_qty": 13361,
+        "total_filled_qty": 26722,
+        "total_cancelled_qty": 632538,
+        "open_orders": 127
+      },
+      "cancel_stress:n=1000000": {
+        "trade_count": 19259,
+        "total_traded_qty": 134776,
+        "total_filled_qty": 269552,
+        "total_cancelled_qty": 6322966,
+        "open_orders": 405
+      }
+    },
+    "latency_trace_final_chain_hex": {
+      "baseline:latency_n=300000": "b42e031d33126a080db36c0ef275525a245a8d0a3af94cb2282349e961584122",
+      "cancel_stress:latency_n=300000": "2062ba4e344f8547d4a81ba599646a25812d7d495cfcf7fc1e8290da65962878"
+    }
+  },
+  "outputs": {
+    "summary_csv": "lob_benchmark_summary.csv",
+    "trials_csv": "lob_benchmark_trials.csv",
+    "figures": [
+      "lob_throughput.png",
+      "lob_overhead_and_latency.png",
+      "lob_tail_latency.png"
+    ],
+    "latency_summary_csv": "lob_tail_latency_summary.csv",
+    "latency_trials_csv": "lob_tail_latency_trials.csv"
+  },
+  "code_pin": {
+    "market_forecasting/limit_order_book_audit/Cargo.toml": "21a393789ff47db32a728ca47eac8a2d79ea2442032441878b7d8d7784dd19ee",
+    "market_forecasting/limit_order_book_audit/Cargo.lock": "261f591b36ebcb02aff6d186c9e514388c4e834d70a52c9be298b6a713d0784d",
+    "market_forecasting/limit_order_book_audit/src/lib.rs": "52429efd796cc03aac7b8e70a6642c2ccf6328815aadf47563e39d7db6738f2d",
+    "market_forecasting/limit_order_book_audit/src/book.rs": "9149bf2efcb15ca167e4e00489c71c79e09cda9cdb4b2a90dbf7328b80673683",
+    "market_forecasting/limit_order_book_audit/src/hash_chain.rs": "85273291b8afd5171ffd69d7be85ed775778b886dd4b8584f467359073246e85",
+    "market_forecasting/limit_order_book_audit/src/limit_order_book_audit/__init__.py": "5e0d8ba9b2d493c005b01c7f08fe0aae665ef9d4d0ed779b8c68fd0512435ff1",
+    "market_forecasting/limit_order_book_audit/src/limit_order_book_audit/reference.py": "971571010328d95b5a00b3ab9a80a122ce5051664dc8a1ecbc17cab1305e8571",
+    "market_forecasting/limit_order_book_audit/src/limit_order_book_audit/engine.py": "b3f3623fca5214df17042c5ee2174e1ed93a372580376e10afa84c9ac708c3b0",
+    "market_forecasting/limit_order_book_audit/src/limit_order_book_audit/synthetic.py": "dab7fcd4cda8d0fa69438b4880d9acde494dceb382ed7d14f007c15b68b8ec8a",
+    "market_forecasting/limit_order_book_audit/src/limit_order_book_audit/io_utils.py": "3ecf84989263622a0bca45f43ca654acebe506879a4171352ce779729ea81acc",
+    "market_forecasting/limit_order_book_audit/src/limit_order_book_audit/benchmark.py": "01667319afa030e02d59e12d0422cafa04ce25fa81535c841ab44f91619cf3ba",
+    "market_forecasting/limit_order_book_audit/configs/smoke.yaml": "145ec9caeb38fc2b8d9f5d34ac93867ee8fe0bef9e2afe2b7e384261cd7ecc71",
+    "market_forecasting/limit_order_book_audit/configs/full.yaml": "c686e2816e47207662073d019d15485d48fa541a24ebb65c8625b3a317a93464"
+  }
+}

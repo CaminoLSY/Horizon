@@ -1,0 +1,44 @@
+study: agent_based_market_simulation
+seed: 42
+mix_seed_stride: 1000003
+
+market:
+  n_traders: 20
+  steps_per_trader: 2
+  v_min: 100
+  v_max: 200
+  c_min: 50
+  c_max: 150
+  price_floor: 0
+  price_cap: 300
+  value_margin: 6
+  reference_price: 125
+  reference_half_width: 12
+
+mixes:
+  - name: all_zi_c
+    weights: {zi_c: 1.0, zi_u: 0.0, smart_value: 0.0}
+  - name: zi_c_value
+    weights: {zi_c: 0.5, zi_u: 0.0, smart_value: 0.5}
+  - name: all_value
+    weights: {zi_c: 0.0, zi_u: 0.0, smart_value: 1.0}
+  - name: all_zi_u
+    weights: {zi_c: 0.0, zi_u: 1.0, smart_value: 0.0}
+  - name: zi_u_value
+    weights: {zi_c: 0.0, zi_u: 0.5, smart_value: 0.5}
+
+statistics:
+  replications: 50
+  parity_replications: 50
+  trace_sessions_per_mix: 2
+  threads: 2
+
+performance:
+  n_traders: 40
+  steps_per_trader: 4
+  weights: {zi_c: 0.5, zi_u: 0.25, smart_value: 0.25}
+  replications: 40
+  warmups: 1
+  repetitions: 3
+  threads: [1, 4, 8, 16]
+  seed_offset: 90000000

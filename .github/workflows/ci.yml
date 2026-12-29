@@ -11,39 +11,40 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
           cache: pip
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           components: rustfmt, clippy
       - name: Install tooling
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "ruff==0.16.4" "pytest==9.1.1" "maturin>=1.7,<2"
+          python -m pip install "ruff==0.16.4" "pytest==9.1.1" "maturin>=1.7,<2" "numpy>=1.24" "pandas>=2.0" "matplotlib>=3.7" "pyyaml>=6.0" "lightgbm" "scikit-learn"
       - name: Install local studies
         run: |
-          for p in $(find . -name pyproject.toml -not -path './.git/*' | sort); do
+          for p in $(find . -name pyproject.toml -not -path './.git/*' -not -path '*/target/*' | sort); do
             d=$(dirname "$p")
             if grep -q '^\[tool\.maturin\]' "$p"; then
-              python -m pip install "$d"
+              python -m pip install --no-deps "$d"
             else
-              python -m pip install -e "$d"
+              python -m pip install --no-deps -e "$d"
             fi
           done
-      - name: Rust format, lint and unit tests
-        working-directory: market_forecasting/limit_order_book_audit
+      - name: Rust format, lint and unit tests (all crates)
         run: |
-          cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
+          for c in $(find . -name Cargo.toml -not -path './.git/*' -not -path '*/target/*' | sort); do
+            cargo fmt --manifest-path "$c" --check
+            cargo clippy --manifest-path "$c" --all-targets --locked -- -D warnings
+            cargo test --manifest-path "$c" --locked
+          done
       - name: Lint
         run: ruff check .
       - name: Test
         run: |
-          for p in $(find . -name pyproject.toml -not -path './.git/*' | sort); do
+          for p in $(find . -name pyproject.toml -not -path './.git/*' -not -path '*/target/*' | sort); do
             d=$(dirname "$p")
             if grep -q '^\[project\]' "$p"; then pytest -q "$d"; fi
           done

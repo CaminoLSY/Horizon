@@ -9,29 +9,37 @@ permissions:
   contents: read
 
 jobs:
-  limit-order-book:
-    name: LOB parity (${{ matrix.os }})
+  studies:
+    name: studies (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
           cache: pip
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
       - name: Install tooling and dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install "maturin>=1.7,<2" "pytest==9.1.1" "numpy>=1.24" "pandas>=2.0" "matplotlib>=3.7" "pyyaml>=6.0"
-      - name: Install studies (wheel build for the Rust study, editable for the Python studies)
         shell: bash
         run: |
-          python -m pip install ./market_forecasting/limit_order_book_audit
-          python -m pip install --no-deps -e ./market_forecasting/hull_tactical_market_prediction
-          python -m pip install --no-deps -e ./sequential_decisions/cost_sensitive_bandit_fraud
-      - name: LOB parity, hash-chain and conservation tests
-        run: pytest -q market_forecasting/limit_order_book_audit
+          python -m pip install --upgrade pip
+          python -m pip install "maturin>=1.7,<2" "pytest==9.1.1" "numpy>=1.24" "pandas>=2.0" "matplotlib>=3.7" "pyyaml>=6.0" "lightgbm" "scikit-learn"
+          for p in $(find . -name pyproject.toml -not -path './.git/*' -not -path '*/target/*' | sort); do
+            d=$(dirname "$p")
+            if grep -q '^\[tool\.maturin\]' "$p"; then
+              python -m pip install --no-deps "$d"
+            else
+              python -m pip install --no-deps -e "$d"
+            fi
+          done
+      - name: Run all study test suites (parity, hash chain, conservation, ABM invariants)
+        shell: bash
+        run: |
+          for p in $(find . -name pyproject.toml -not -path './.git/*' -not -path '*/target/*' | sort); do
+            d=$(dirname "$p")
+            if grep -q '^\[project\]' "$p"; then pytest -q "$d"; fi
+          done

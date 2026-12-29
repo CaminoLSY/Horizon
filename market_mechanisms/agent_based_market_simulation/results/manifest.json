@@ -1,0 +1,306 @@
+{
+  "study": "agent_based_market_simulation",
+  "package": "agent-based-market-simulation",
+  "package_version": "0.1.0",
+  "format_version": "horizon-abm-v1",
+  "command": "python -m agent_based_market_simulation.benchmark --config configs/full.yaml --output results",
+  "config_path": "market_mechanisms/agent_based_market_simulation/configs/full.yaml",
+  "config": {
+    "seed": 42,
+    "mix_seed_stride": 1000003,
+    "market": {
+      "n_traders": 40,
+      "steps_per_trader": 2,
+      "v_min": 100,
+      "v_max": 200,
+      "c_min": 50,
+      "c_max": 150,
+      "price_floor": 0,
+      "price_cap": 300,
+      "value_margin": 6,
+      "reference_price": 125,
+      "reference_half_width": 12
+    },
+    "mixes": [
+      {
+        "name": "all_zi_c",
+        "weights": {
+          "zi_c": 1.0,
+          "zi_u": 0.0,
+          "smart_value": 0.0
+        }
+      },
+      {
+        "name": "zi_c_value",
+        "weights": {
+          "zi_c": 0.5,
+          "zi_u": 0.0,
+          "smart_value": 0.5
+        }
+      },
+      {
+        "name": "all_value",
+        "weights": {
+          "zi_c": 0.0,
+          "zi_u": 0.0,
+          "smart_value": 1.0
+        }
+      },
+      {
+        "name": "all_zi_u",
+        "weights": {
+          "zi_c": 0.0,
+          "zi_u": 1.0,
+          "smart_value": 0.0
+        }
+      },
+      {
+        "name": "zi_u_value",
+        "weights": {
+          "zi_c": 0.0,
+          "zi_u": 0.5,
+          "smart_value": 0.5
+        }
+      }
+    ],
+    "statistics": {
+      "replications": 1000,
+      "parity_replications": 50,
+      "trace_sessions_per_mix": 3,
+      "threads": 4
+    },
+    "performance": {
+      "n_traders": 80,
+      "steps_per_trader": 8,
+      "weights": {
+        "zi_c": 0.5,
+        "zi_u": 0.25,
+        "smart_value": 0.25
+      },
+      "replications": 500,
+      "warmups": 1,
+      "repetitions": 5,
+      "threads": [
+        1,
+        4,
+        8,
+        16
+      ],
+      "seed_offset": 90000000,
+      "params": {
+        "n_traders": 80,
+        "steps_per_trader": 8,
+        "v_min": 100,
+        "v_max": 200,
+        "c_min": 50,
+        "c_max": 150,
+        "price_floor": 0,
+        "price_cap": 300,
+        "value_margin": 6,
+        "reference_price": 125,
+        "reference_half_width": 12
+      }
+    }
+  },
+  "seed": 42,
+  "timestamp_utc": "2026-12-29T12:48:04Z",
+  "git_commit": "2b0bd12426524bd46eb258547bcc7f2ccc6807e6d1d3f3ee8274be5f0b13fe7b",
+  "git_dirty": true,
+  "environment": {
+    "platform": {
+      "system": "Windows",
+      "release": "11",
+      "version": "10.0.26300",
+      "machine": "AMD64",
+      "processor": "AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD",
+      "cpu_count": 32,
+      "python_version": "3.14.6",
+      "python_implementation": "CPython"
+    },
+    "python_packages": {
+      "numpy": "2.5.1",
+      "pandas": "3.0.5",
+      "matplotlib": "3.11.1",
+      "PyYAML": "6.0.3",
+      "agent-based-market-simulation": "0.1.0"
+    },
+    "rust": {
+      "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16)",
+      "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "locked_crates": {
+        "ndarray": "0.17.2",
+        "numpy": "0.30.0",
+        "pyo3": "0.30.1",
+        "pyo3-macros": "0.30.1",
+        "rayon": "1.12.0"
+      }
+    }
+  },
+  "invariants": {
+    "statistics_sessions": [
+      {
+        "mix": "all_zi_c",
+        "sessions": 1000,
+        "all_realized_surplus_le_max_surplus": true,
+        "all_cash_residual_zero": true,
+        "all_order_accounting_exact": true,
+        "max_cash_abs_residual": 0
+      },
+      {
+        "mix": "zi_c_value",
+        "sessions": 1000,
+        "all_realized_surplus_le_max_surplus": true,
+        "all_cash_residual_zero": true,
+        "all_order_accounting_exact": true,
+        "max_cash_abs_residual": 0
+      },
+      {
+        "mix": "all_value",
+        "sessions": 1000,
+        "all_realized_surplus_le_max_surplus": true,
+        "all_cash_residual_zero": true,
+        "all_order_accounting_exact": true,
+        "max_cash_abs_residual": 0
+      },
+      {
+        "mix": "all_zi_u",
+        "sessions": 1000,
+        "all_realized_surplus_le_max_surplus": true,
+        "all_cash_residual_zero": true,
+        "all_order_accounting_exact": true,
+        "max_cash_abs_residual": 0
+      },
+      {
+        "mix": "zi_u_value",
+        "sessions": 1000,
+        "all_realized_surplus_le_max_surplus": true,
+        "all_cash_residual_zero": true,
+        "all_order_accounting_exact": true,
+        "max_cash_abs_residual": 0
+      }
+    ],
+    "all_statistics_sessions_passed": true,
+    "performance_workload": {
+      "sessions": 500,
+      "all_realized_surplus_le_max_surplus": true,
+      "all_cash_residual_zero": true,
+      "all_order_accounting_exact": true,
+      "max_cash_abs_residual": 0
+    }
+  },
+  "parity": {
+    "all_batch_fields_exact": true,
+    "sessions_checked": 250,
+    "detail_trace_sessions_checked": 15,
+    "detail_trace_all_exact": true,
+    "fields_checked": 16,
+    "per_mix": [
+      {
+        "mix": "all_zi_c",
+        "sessions_checked": 50,
+        "all_fields_exact": true,
+        "fields_checked": 16,
+        "digest": "0e92fba830352b6e342fa6ca8f049d6d44c2c11dcb884eb9d937eec3c3441aa0",
+        "trace_sessions_checked": 3,
+        "trace_all_exact": true
+      },
+      {
+        "mix": "zi_c_value",
+        "sessions_checked": 50,
+        "all_fields_exact": true,
+        "fields_checked": 16,
+        "digest": "fec50646acd9db9edc79be1c663c844a9cf6a88efe14590443afec2f858d19b4",
+        "trace_sessions_checked": 3,
+        "trace_all_exact": true
+      },
+      {
+        "mix": "all_value",
+        "sessions_checked": 50,
+        "all_fields_exact": true,
+        "fields_checked": 16,
+        "digest": "e6fd445f20c1d2b122aa193fedad97eb034f39ee35db28da3aff388d1c88a7f1",
+        "trace_sessions_checked": 3,
+        "trace_all_exact": true
+      },
+      {
+        "mix": "all_zi_u",
+        "sessions_checked": 50,
+        "all_fields_exact": true,
+        "fields_checked": 16,
+        "digest": "988a4ba0cfa4c0029f74d7e1d869913272e2b1fbc80b3fb3ed89770d68de6b8c",
+        "trace_sessions_checked": 3,
+        "trace_all_exact": true
+      },
+      {
+        "mix": "zi_u_value",
+        "sessions_checked": 50,
+        "all_fields_exact": true,
+        "fields_checked": 16,
+        "digest": "a1fe7a876b5942d3d7c08b72297f39d2f66344edaac760b406ab27f543543535",
+        "trace_sessions_checked": 3,
+        "trace_all_exact": true
+      }
+    ],
+    "performance_all_exact": true,
+    "performance_sessions_checked": 500,
+    "performance_digest": "59ea79b8f0711fcecc9e51be6979c42c11ec5c1307d1a292ed12ac974fbc3a9d",
+    "statistics_batch_digests": {
+      "all_zi_c": "802184248732e75e02d3564028988ddf79f97daa76c0bf733a74cc83378e7f40",
+      "zi_c_value": "5c7ff95ded1a1d43e33ec78965af6de50e742d2941becbde7430ac4000071a20",
+      "all_value": "3420703bef59549e841ff8dbb664517610e35ed0b87335eb114a1260b49e139d",
+      "all_zi_u": "01aaeaec606e63e3e30666187905f903caf9b641a7c3c77ced2ef91b5fdeab0b",
+      "zi_u_value": "93e78eecec7bc70c26c82a53d1e80c3bc3ebe58da4f01cdfb9b155529060fd98"
+    }
+  },
+  "performance_protocol": {
+    "scope": "pre-generated matched sessions; timed region is one batch engine call including matching, per-session ledgers and summary/utility construction, excluding input generation, CSV/JSON/PNG I/O and parity checks",
+    "python_input": "nested Python lists prepared outside the timed region",
+    "rust_input": "contiguous NumPy arrays; classification/validation and NumPy output conversion included in the call; GIL released",
+    "workload": {
+      "sessions": 500,
+      "n_traders": 80,
+      "steps_per_trader": 8,
+      "steps_per_session": 640,
+      "total_steps": 320000,
+      "weights": {
+        "zi_c": 0.5,
+        "zi_u": 0.25,
+        "smart_value": 0.25
+      },
+      "seed_base": 90000042
+    },
+    "warmups": 1,
+    "repetitions": 5,
+    "clock": "time.perf_counter",
+    "metric": "median wall time; IQR = q3 - q1; speedup = median(python) / median(mode)"
+  },
+  "outputs": {
+    "session_summary_csv": "session_summary.csv",
+    "mix_summary_csv": "mix_summary.csv",
+    "performance_summary_csv": "performance_summary.csv",
+    "performance_trials_csv": "performance_trials.csv",
+    "manifest_json": "manifest.json",
+    "figures": [
+      "allocative_efficiency_by_mix.png",
+      "surplus_and_loss_distributions.png",
+      "simulation_throughput.png"
+    ]
+  },
+  "code_pin": {
+    "market_mechanisms/agent_based_market_simulation/Cargo.toml": "302bd05b36147e8eb22bc7406e6a10a5243ffda290ab99f9962b1c47d38781b5",
+    "market_mechanisms/agent_based_market_simulation/Cargo.lock": "88c4b9afbd2b6ff9e6a6653685ebbc0f1a79d32d96db9c6d13a09745aaa58584",
+    "market_mechanisms/agent_based_market_simulation/pyproject.toml": "71616bd27bf971786242cfdc2c1379a27da97fd53fb63d072da7ef06b2055349",
+    "market_mechanisms/agent_based_market_simulation/src/lib.rs": "a6d3239b0f7514295909d008875b5a0130962f9300c7727a3e655b3430942b66",
+    "market_mechanisms/agent_based_market_simulation/src/lob.rs": "0d30b92eedec9177d7203c31a97a9cccff3c26fe3d44216c6e55c394ab84fcd7",
+    "market_mechanisms/agent_based_market_simulation/src/agents.rs": "75811fe6d3f19c235f74e196f2b889ee705004db031aed5687692fa726e0c384",
+    "market_mechanisms/agent_based_market_simulation/src/sim.rs": "f6e781c2abcd3863a15b3292f7c731dcc314b8b1dc39301e600915573f96716a",
+    "market_mechanisms/agent_based_market_simulation/src/agent_based_market_simulation/__init__.py": "be48e5a0fd9a8d63dd2db7c98e18fcf4eaa152767142d6a40bf2c62db0f64d50",
+    "market_mechanisms/agent_based_market_simulation/src/agent_based_market_simulation/surplus.py": "f3b4f7d688da09e047c87923432703e0ff5000fc20c2fb1a2ddd05e296546599",
+    "market_mechanisms/agent_based_market_simulation/src/agent_based_market_simulation/reference.py": "0c1a7b38a5d83199b0663a1d414bc58419638b04fa9a22aec9a002b8bceabe90",
+    "market_mechanisms/agent_based_market_simulation/src/agent_based_market_simulation/engine.py": "cdf26588c4ff9b481dea6672d53953c97f94b8681c5abe6a59a28d28641d80e1",
+    "market_mechanisms/agent_based_market_simulation/src/agent_based_market_simulation/analyze.py": "db17acbb6ebe2a189cc2b6d801c4c6f315927bee0f33711ad62b6db21c238344",
+    "market_mechanisms/agent_based_market_simulation/src/agent_based_market_simulation/benchmark.py": "4ec6aa11ff2899d4e57859bf485e39ec8452a001910a2177d4f705963bedda25",
+    "market_mechanisms/agent_based_market_simulation/configs/smoke.yaml": "890ba864d8717343bed027972f38f6b23fc47245d90e4ddfa7a2ec1e335e4571",
+    "market_mechanisms/agent_based_market_simulation/configs/full.yaml": "89d2b8aa4c98179e9a345e776c9f20f404c26db0e8f577b732d3fa4efc7866be"
+  }
+}

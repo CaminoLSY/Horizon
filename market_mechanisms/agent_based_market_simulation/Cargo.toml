@@ -1,0 +1,25 @@
+[package]
+name = "agent-based-market-simulation-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Integer-tick double-auction market simulation with heterogeneous zero-intelligence and value agents"
+publish = false
+
+[lib]
+name = "_core"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+numpy = "0.30.0"
+pyo3 = "0.30.1"
+rayon = "1.12.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
